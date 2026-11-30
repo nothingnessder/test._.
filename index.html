@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>共テ英単語マスター 1800 | AI駆動型英語学習システム</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            300: '#9fb3c8',
+                            400: '#829ab1',
+                            500: '#627d98',
+                            600: '#486581',
+                            700: '#334e68',
+                            800: '#243b53',
+                            900: '#102a43',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムアニメーション・ユーティリティ */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* フラッシュカード反転用スタイル */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        /* スクロールバー調整 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-200 selection:text-brand-900">
+
+    <!-- トースト通知コンテナ (alertの代替) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ヘッダーナビゲーション -->
+    <header class="bg-brand-900 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-9 h-9 rounded-lg bg-brand-700 border border-brand-500 flex items-center justify-center text-sky-300 group-hover:bg-brand-600 transition">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight">共テ英単語マスター <span class="text-sky-300 font-extrabold">1800</span></h1>
+                    <p class="text-[11px] text-brand-200 hidden sm:block">AI Powered Common Test Vocabulary Lab</p>
+                </div>
+            </button>
+
+            <!-- デスクトップナビゲーション -->
+            <nav class="hidden md:flex items-center gap-1">
+                <button onclick="switchTab('home')" data-nav="home" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition hover:bg-brand-800">
+                    <i class="fa-solid fa-house mr-1.5"></i>ホーム
+                </button>
+                <button onclick="switchTab('quiz')" data-nav="quiz" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition hover:bg-brand-800">
+                    <i class="fa-solid fa-pen-to-square mr-1.5"></i>単語・例文テスト
+                </button>
+                <button onclick="switchTab('dictionary')" data-nav="dictionary" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition hover:bg-brand-800">
+                    <i class="fa-solid fa-book-open mr-1.5"></i>AI英辞典
+                </button>
+                <button onclick="switchTab('verbs')" data-nav="verbs" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition hover:bg-brand-800">
+                    <i class="fa-solid fa-table-list mr-1.5"></i>重要動詞一覧
+                </button>
+                <button onclick="switchTab('wordbook')" data-nav="wordbook" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition hover:bg-brand-800 relative">
+                    <i class="fa-solid fa-bookmark mr-1.5"></i>マイ単語帳
+                    <span id="nav-wordbook-count" class="ml-1 px-1.5 py-0.5 text-[10px] bg-sky-500 text-white rounded-full font-bold">0</span>
+                </button>
+            </nav>
+
+            <!-- モバイルメニューボタン -->
+            <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-brand-100 hover:bg-brand-800 focus:outline-none" aria-label="メニュー">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+
+        <!-- モバイルドロップダウンメニュー -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-800 border-t border-brand-700 px-4 py-3 space-y-1">
+            <button onclick="switchTab('home'); toggleMobileMenu()" data-nav="home" class="mobile-nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-brand-700 flex items-center gap-3">
+                <i class="fa-solid fa-house w-5 text-center text-sky-300"></i>ホーム
+            </button>
+            <button onclick="switchTab('quiz'); toggleMobileMenu()" data-nav="quiz" class="mobile-nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-brand-700 flex items-center gap-3">
+                <i class="fa-solid fa-pen-to-square w-5 text-center text-sky-300"></i>単語・例文テスト
+            </button>
+            <button onclick="switchTab('dictionary'); toggleMobileMenu()" data-nav="dictionary" class="mobile-nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-brand-700 flex items-center gap-3">
+                <i class="fa-solid fa-book-open w-5 text-center text-sky-300"></i>AI英辞典
+            </button>
+            <button onclick="switchTab('verbs'); toggleMobileMenu()" data-nav="verbs" class="mobile-nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-brand-700 flex items-center gap-3">
+                <i class="fa-solid fa-table-list w-5 text-center text-sky-300"></i>重要動詞一覧
+            </button>
+            <button onclick="switchTab('wordbook'); toggleMobileMenu()" data-nav="wordbook" class="mobile-nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-brand-700 flex items-center justify-between">
+                <span class="flex items-center gap-3"><i class="fa-solid fa-bookmark w-5 text-center text-sky-300"></i>マイ単語帳</span>
+                <span id="mobile-wordbook-count" class="px-2 py-0.5 text-xs bg-sky-500 text-white rounded-full font-bold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- 1. ホーム画面 (HOME)                        -->
+        <!-- ========================================== -->
+        <section id="view-home" class="view-section fade-in space-y-8">
+            <!-- ヒーロー＆学習サマリー -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold border border-brand-100">
+                            <i class="fa-solid fa-sparkles text-sky-600"></i>
+                            <span>共通テスト1800語水準・AI動的生成エンジン搭載</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                            本質的な語彙力と文脈理解を、<br class="hidden sm:inline">スマートに鍛えよう。
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            膨大な静的データの代わりに最新の生成AIを活用。共通テスト頻出の1800語レベルから、毎回新鮮な問題・正確なコアミーニング・自然な例文をリアルタイムに生成します。
+                        </p>
+                    </div>
+
+                    <!-- 学習進捗スタッツ -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 sm:p-4 text-center">
+                            <p class="text-xs font-medium text-slate-500 mb-1">学習演習数</p>
+                            <p id="stat-total-answered" class="text-2xl sm:text-3xl font-bold text-brand-800">0</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">問解答</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 sm:p-4 text-center">
+                            <p class="text-xs font-medium text-slate-500 mb-1">正答率</p>
+                            <p id="stat-accuracy" class="text-2xl sm:text-3xl font-bold text-emerald-600">--%</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">AI判定含む</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 sm:p-4 text-center">
+                            <p class="text-xs font-medium text-slate-500 mb-1">マイ単語帳</p>
+                            <p id="stat-saved-words" class="text-2xl sm:text-3xl font-bold text-sky-600">0</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">語登録済</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- モード選択カードグリッド -->
+            <div>
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-compass text-brand-600"></i>学習モードを選択
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- カード1: 単語・例文テスト -->
+                    <div onclick="switchTab('quiz')" class="group cursor-pointer bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-brand-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold">AI自動採点対応</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-brand-700 transition-colors">1. 単語・例文テスト</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                <strong>英単語のスペル入力</strong>、<strong>日本語訳の記述入力（AI精密採点）</strong>、<strong>例文穴埋め</strong>の3モードを搭載。共通テストレベルの語彙をアウトプット形式で定着させます。
+                            </p>
+                        </div>
+                        <div class="flex items-center text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
+                            テストを開始する <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+
+                    <!-- カード2: AI英辞典 -->
+                    <div onclick="switchTab('dictionary')" class="group cursor-pointer bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-brand-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-book-open"></i>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold">日英・英日両対応</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-brand-700 transition-colors">2. AI英辞典（コアイメージ解説）</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                発音記号・品詞別の正確な訳語だけでなく、単語の核となる<strong>コアイメージ・ニュアンス</strong>、共通テスト水準の自然な例文、類義語・派生語まで網羅的に表示します。
+                            </p>
+                        </div>
+                        <div class="flex items-center text-sm font-semibold text-indigo-600 group-hover:translate-x-1 transition-transform">
+                            辞書で調べる <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+
+                    <!-- カード3: 重要動詞一覧 -->
+                    <div onclick="switchTab('verbs')" class="group cursor-pointer bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-brand-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-table-list"></i>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-semibold">AI無限拡張機能</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-brand-700 transition-colors">3. 重要動詞一覧（活用・紛らわしい動詞）</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                共通テストで狙われやすい不規則動詞（lie/lay, rise/raise等）や重要他動詞・自動詞の活用形、正確な意味、実践例文を一覧化。AIで新しい動詞セットを随時追加できます。
+                            </p>
+                        </div>
+                        <div class="flex items-center text-sm font-semibold text-emerald-600 group-hover:translate-x-1 transition-transform">
+                            動詞一覧を見る <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+
+                    <!-- カード4: マイ単語帳 -->
+                    <div onclick="switchTab('wordbook')" class="group cursor-pointer bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-brand-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-bookmark"></i>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 text-xs font-semibold">フラッシュカード完備</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-brand-700 transition-colors">4. マイ単語帳（例文付き復習リスト）</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                テストで間違えた単語やAI辞典から登録した単語を自動保存。音声読み上げ付きのフラッシュカードモードとリスト表示で、スキマ時間に効率よく復習できます。
+                            </p>
+                        </div>
+                        <div class="flex items-center text-sm font-semibold text-amber-600 group-hover:translate-x-1 transition-transform">
+                            マイ単語帳を開く <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. 単語・例文テスト (QUIZ)                   -->
+        <!-- ========================================== -->
+        <section id="view-quiz" class="view-section hidden fade-in space-y-6">
+            <!-- 設定パネル -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-grow">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">出題モード</label>
+                            <select id="quiz-mode" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
+                                <option value="en-input">① 英単語入力（意味・ヒント→スペル入力）</option>
+                                <option value="ja-input">② 日本語訳入力（英単語・例文→和訳AI採点）</option>
+                                <option value="cloze-input">③ 例文穴埋め（文脈に合う英単語を入力）</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">カテゴリー・品詞</label>
+                            <select id="quiz-category" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
+                                <option value="all">総合（名詞・動詞・形容詞・副詞）</option>
+                                <option value="verbs">重要動詞（他動詞・自動詞・語法）</option>
+                                <option value="nouns">抽象名詞・評論文頻出名詞</option>
+                                <option value="adj_adv">重要形容詞・副詞（論理マーカー等）</option>
+                                <option value="idioms">重要熟語・句動詞（イディオム）</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">難易度レベル（1800語水準）</label>
+                            <select id="quiz-level" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
+                                <option value="basic">基礎〜標準（1〜800語レベル・確実な得点源）</option>
+                                <option value="standard" selected>共通テスト標準（800〜1400語レベル・差がつく語彙）</option>
+                                <option value="advanced">共通テスト難関（1400〜1800語レベル・高得点狙い）</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="generateQuizQuestion()" id="btn-generate-quiz" class="shrink-0 bg-brand-800 hover:bg-brand-900 text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-300"></i>
+                        <span>新しい問題を出題</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 問題表示エリア -->
+            <div id="quiz-stage" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 min-h-[340px] flex flex-col justify-center">
+                <!-- 初期ガイド -->
+                <div id="quiz-empty-state" class="text-center max-w-md mx-auto space-y-4 py-8">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-2xl mx-auto">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">AIテストの準備が整いました</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">
+                        上の設定から出題モードやレベルを選び、「新しい問題を出題」ボタンを押してください。共通テスト水準の良問と自然な例文をAIが即座に作成します。
+                    </p>
+                    <button onclick="generateQuizQuestion()" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-play"></i> 今すぐ1問目を解く
+                    </button>
+                </div>
+
+                <!-- ローディング表示 -->
+                <div id="quiz-loading" class="hidden text-center py-12 space-y-4">
+                    <div class="inline-block w-10 h-10 border-4 border-brand-200 border-t-brand-700 rounded-full animate-spin"></div>
+                    <p id="quiz-loading-text" class="text-sm font-medium text-slate-600">AIが共通テスト水準の問題と例文を生成しています...</p>
+                </div>
+
+                <!-- アクティブな問題カード -->
+                <div id="quiz-active-card" class="hidden space-y-6 fade-in">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span id="q-badge-mode" class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">英単語入力</span>
+                            <span id="q-badge-pos" class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-semibold">動詞</span>
+                        </div>
+                        <button id="q-speak-btn" onclick="speakCurrentQuiz()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                            <i class="fa-solid fa-volume-high text-brand-600"></i> 音声を聞く
+                        </button>
+                    </div>
+
+                    <!-- 問題文・プロンプト -->
+                    <div class="space-y-3">
+                        <p id="q-instruction" class="text-xs font-bold text-slate-400 uppercase tracking-wider">問題</p>
+                        <div id="q-prompt-main" class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug"></div>
+                        <div id="q-prompt-sub" class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 text-sm sm:text-base leading-relaxed"></div>
+                    </div>
+
+                    <!-- 回答入力フォーム -->
+                    <form id="quiz-answer-form" onsubmit="submitQuizAnswer(event)" class="space-y-4">
+                        <div>
+                            <label for="quiz-user-input" id="q-input-label" class="block text-sm font-semibold text-slate-700 mb-2">あなたの解答を入力してください：</label>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <input type="text" id="quiz-user-input" autocomplete="off" spellcheck="false" placeholder="ここに入力..." class="flex-grow rounded-xl border-2 border-slate-300 px-4 py-3 text-base sm:text-lg font-medium text-slate-900 focus:border-blue-600 focus:outline-none transition">
+                                <button type="submit" id="btn-submit-answer" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-xl shadow-sm transition shrink-0 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-check"></i> 解答する
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <span id="q-hint-text" class="italic"></span>
+                            <button type="button" onclick="skipQuizQuestion()" class="text-slate-400 hover:text-slate-600 underline">わからない（答えを見る）</button>
+                        </div>
+                    </form>
+
+                    <!-- 採点結果・解説パネル -->
+                    <div id="quiz-result-panel" class="hidden rounded-2xl border p-5 sm:p-6 space-y-5 fade-in">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/70">
+                            <div class="flex items-center gap-3">
+                                <div id="res-icon" class="w-11 h-11 rounded-full flex items-center justify-center text-xl shrink-0"></div>
+                                <div>
+                                    <h4 id="res-verdict" class="text-lg font-bold"></h4>
+                                    <p id="res-feedback" class="text-sm text-slate-600 mt-0.5"></p>
+                                </div>
+                            </div>
+                            <button onclick="saveCurrentQuizToWordbook()" id="btn-save-quiz-word" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold transition">
+                                <i class="fa-regular fa-bookmark"></i> マイ単語帳に追加
+                            </button>
+                        </div>
+
+                        <!-- 正解の単語詳細 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white/80 rounded-xl p-4 border border-slate-200/80 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-400">ターゲット英単語・熟語</span>
+                                    <button onclick="speakText(currentQuizData.word)" class="text-brand-600 hover:text-brand-800 text-xs font-semibold">
+                                        <i class="fa-solid fa-volume-high mr-1"></i>発音
+                                    </button>
+                                </div>
+                                <p class="text-2xl font-bold text-brand-900">
+                                    <span id="res-word"></span>
+                                    <span id="res-phonetic" class="text-sm font-normal text-slate-500 ml-2"></span>
+                                </p>
+                                <p id="res-meaning" class="text-base font-bold text-slate-800"></p>
+                            </div>
+
+                            <div class="bg-white/80 rounded-xl p-4 border border-slate-200/80 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-400">共通テスト実践例文</span>
+                                    <button onclick="speakText(currentQuizData.exampleEn)" class="text-brand-600 hover:text-brand-800 text-xs font-semibold">
+                                        <i class="fa-solid fa-volume-high mr-1"></i>例文再生
+                                    </button>
+                                </div>
+                                <p id="res-example-en" class="text-sm sm:text-base font-semibold text-slate-800 leading-snug"></p>
+                                <p id="res-example-ja" class="text-xs sm:text-sm text-slate-600"></p>
+                            </div>
+                        </div>
+
+                        <!-- ワンポイント解説 -->
+                        <div class="bg-brand-50/70 rounded-xl p-4 border border-brand-100 text-sm text-brand-900 leading-relaxed">
+                            <span class="font-bold text-brand-700 mr-1.5"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>入試ポイント解説:</span>
+                            <span id="res-explanation"></span>
+                        </div>
+
+                        <div class="flex justify-end pt-2">
+                            <button onclick="generateQuizQuestion()" class="bg-brand-800 hover:bg-brand-900 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition flex items-center gap-2">
+                                <span>次の問題へ進む</span> <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. AI英辞典 (DICTIONARY)                    -->
+        <!-- ========================================== -->
+        <section id="view-dictionary" class="view-section hidden fade-in space-y-6">
+            <!-- 検索バー -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-indigo-600"></i> AI英辞典（精密定義・コアイメージ・共テ例文）
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">英単語・熟語、または日本語を入力してください。辞書レベルの正確な意味とニュアンスを解説します。</p>
+                
+                <form onsubmit="searchDictionary(event)" class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="dict-search-input" placeholder="例: accommodate, significant, 妥協する, take for granted..." class="w-full rounded-xl border-2 border-slate-200 pl-11 pr-4 py-3 text-base font-medium text-slate-900 focus:border-indigo-600 focus:outline-none transition">
+                    </div>
+                    <button type="submit" id="btn-dict-search" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-7 py-3 rounded-xl shadow-sm transition shrink-0 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-sparkles"></i> 検索する
+                    </button>
+                </form>
+
+                <!-- クイック検索チップ -->
+                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                    <span class="text-slate-400 font-medium">共テ頻出例:</span>
+                    <button type="button" onclick="quickDictSearch('maintain')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 font-medium transition">maintain</button>
+                    <button type="button" onclick="quickDictSearch('contemporary')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 font-medium transition">contemporary</button>
+                    <button type="button" onclick="quickDictSearch('inevitable')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 font-medium transition">inevitable</button>
+                    <button type="button" onclick="quickDictSearch('attribute')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 font-medium transition">attribute</button>
+                    <button type="button" onclick="quickDictSearch('account for')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 font-medium transition">account for</button>
+                </div>
+            </div>
+
+            <!-- 辞書ローディング -->
+            <div id="dict-loading" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-4">
+                <div class="inline-block w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                <p class="text-sm font-medium text-slate-600">AIが正確な意味・コアイメージ・実践例文を編纂中...</p>
+            </div>
+
+            <!-- 辞書検索結果 -->
+            <div id="dict-result-container" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6 fade-in">
+                <!-- 見出し行 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div>
+                        <div class="flex items-baseline flex-wrap gap-3">
+                            <h3 id="dict-headword" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight"></h3>
+                            <span id="dict-phonetic" class="text-base text-slate-500 font-mono"></span>
+                            <button onclick="speakText(currentDictData.headword)" class="w-9 h-9 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition" title="発音を聞く">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                        <p id="dict-summary-meaning" class="text-lg font-bold text-indigo-700 mt-1.5"></p>
+                    </div>
+                    <button onclick="saveDictToWordbook()" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition">
+                        <i class="fa-solid fa-bookmark"></i> マイ単語帳に保存
+                    </button>
+                </div>
+
+                <!-- コアイメージ解説 -->
+                <div class="bg-gradient-to-r from-indigo-50 to-sky-50 rounded-xl p-5 border border-indigo-100">
+                    <h4 class="text-xs font-bold text-indigo-800 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-compass-drafting"></i> コアイメージ・ニュアンスの本質
+                    </h4>
+                    <p id="dict-core-image" class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium"></p>
+                </div>
+
+                <!-- 品詞ごとの詳細意味 -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-indigo-500"></i> 品詞別の正確な意味・語法
+                    </h4>
+                    <div id="dict-definitions-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- 共通テストレベル例文 -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-quote-left text-indigo-500"></i> 共通テスト実践例文
+                    </h4>
+                    <div id="dict-examples-list" class="space-y-3"></div>
+                </div>
+
+                <!-- 類義語・対義語・派生語 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                        <span class="block text-xs font-bold text-slate-500 mb-1.5">類義語 (Synonyms)</span>
+                        <div id="dict-synonyms" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                        <span class="block text-xs font-bold text-slate-500 mb-1.5">対義語 (Antonyms)</span>
+                        <div id="dict-antonyms" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                        <span class="block text-xs font-bold text-slate-500 mb-1.5">派生語・関連語</span>
+                        <div id="dict-derivatives" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. 重要動詞一覧 (VERBS)                     -->
+        <!-- ========================================== -->
+        <section id="view-verbs" class="view-section hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-table-list text-emerald-600"></i> 重要動詞・活用マスター一覧
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            共通テストで問われる不規則動詞・紛らわしい動詞（自動詞/他動詞）の活用と例文です。AIでさらに追加生成できます。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="generateMoreVerbs('confusing')" id="btn-gen-verbs-confusing" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> 紛らわしい動詞をAI追加
+                        </button>
+                        <button onclick="generateMoreVerbs('irregular')" id="btn-gen-verbs-irregular" class="bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles text-sky-300"></i> 共テ頻出動詞をAI追加
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 検索＆フィルターバー -->
+                <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <i class="fa-solid fa-filter absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="verb-filter-input" oninput="renderVerbsList()" placeholder="動詞のスペルや日本語の意味で絞り込み..." class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2 text-sm focus:border-emerald-500 focus:bg-white focus:outline-none">
+                    </div>
+                    <select id="verb-type-filter" onchange="renderVerbsList()" class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 focus:border-emerald-500 focus:outline-none">
+                        <option value="all">すべてのタイプ</option>
+                        <option value="confusing">紛らわしい動詞・要注意活用</option>
+                        <option value="irregular">重要不規則動詞</option>
+                        <option value="academic">共通テスト頻出重要動詞</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- AI追加生成中インジケーター -->
+            <div id="verbs-loading" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-center gap-3 text-emerald-800 text-sm font-semibold">
+                <div class="w-5 h-5 border-2 border-emerald-300 border-t-emerald-700 rounded-full animate-spin"></div>
+                <span>AIが共通テスト頻出の重要動詞データを生成してリストに追加しています...</span>
+            </div>
+
+            <!-- 動詞カードリスト -->
+            <div id="verbs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 5. マイ単語帳 (WORDBOOK)                    -->
+        <!-- ========================================== -->
+        <section id="view-wordbook" class="view-section hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-bookmark text-amber-500"></i> マイ単語帳（例文付き復習リスト）
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">保存した単語をフラッシュカードまたは一覧で復習できます。</p>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                    <button onclick="setWordbookMode('cards')" id="wb-mode-cards" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition">
+                        <i class="fa-solid fa-clone mr-1.5 text-amber-500"></i>フラッシュカード
+                    </button>
+                    <button onclick="setWordbookMode('list')" id="wb-mode-list" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                        <i class="fa-solid fa-list mr-1.5"></i>一覧表示
+                    </button>
+                </div>
+            </div>
+
+            <!-- 空状態 -->
+            <div id="wb-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-4">
+                <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center text-2xl mx-auto">
+                    <i class="fa-regular fa-folder-open"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">まだ単語が登録されていません</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+                    「単語・例文テスト」や「AI英辞典」「重要動詞一覧」から気になる単語を保存すると、ここに自分だけの例文付き単語帳が作成されます。
+                </p>
+                <div class="flex justify-center gap-3 pt-2">
+                    <button onclick="switchTab('quiz')" class="px-5 py-2.5 rounded-xl bg-brand-800 text-white text-sm font-semibold hover:bg-brand-900 transition">テストを受ける</button>
+                    <button onclick="switchTab('dictionary')" class="px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-semibold hover:bg-indigo-100 transition">AI英辞典を使う</button>
+                </div>
+            </div>
+
+            <!-- フラッシュカードビュー -->
+            <div id="wb-flashcard-view" class="hidden max-w-2xl mx-auto space-y-5">
+                <div class="flex items-center justify-between text-sm font-semibold text-slate-500 px-1">
+                    <span id="fc-counter">1 / 1</span>
+                    <span>カードをクリックして裏返す</span>
+                </div>
+
+                <!-- 3Dフリップカード -->
+                <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer h-80 sm:h-96 w-full select-none">
+                    <div id="fc-inner" class="relative w-full h-full transform-style-3d">
+                        <!-- 表面 -->
+                        <div class="absolute inset-0 backface-hidden bg-white rounded-3xl shadow-md border-2 border-slate-200 p-8 flex flex-col items-center justify-center text-center">
+                            <span id="fc-pos" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold mb-4"></span>
+                            <h3 id="fc-word" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-3"></h3>
+                            <p id="fc-phonetic" class="text-base text-slate-400 font-mono mb-6"></p>
+                            <button type="button" onclick="event.stopPropagation(); speakCurrentFlashcard('word')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-sm transition">
+                                <i class="fa-solid fa-volume-high"></i> 発音を聞く
+                            </button>
+                            <p class="absolute bottom-5 text-xs text-slate-400"><i class="fa-solid fa-rotate mr-1"></i>タップして意味と例文を表示</p>
+                        </div>
+
+                        <!-- 裏面 -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-brand-900 text-white rounded-3xl shadow-md p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+                            <div>
+                                <div class="flex items-center justify-between border-b border-brand-700 pb-3 mb-4">
+                                    <span id="fc-back-word" class="text-lg font-bold text-sky-300"></span>
+                                    <button type="button" onclick="event.stopPropagation(); speakCurrentFlashcard('example')" class="px-3 py-1 rounded-lg bg-brand-800 hover:bg-brand-700 text-xs font-semibold text-white transition">
+                                        <i class="fa-solid fa-volume-high mr-1"></i>例文再生
+                                    </button>
+                                </div>
+                                <p id="fc-meaning" class="text-xl sm:text-2xl font-bold text-white mb-4 leading-snug"></p>
+                                <div class="bg-brand-800/80 rounded-2xl p-4 border border-brand-700 space-y-2">
+                                    <p id="fc-example-en" class="text-sm sm:text-base font-medium text-sky-100 leading-relaxed"></p>
+                                    <p id="fc-example-ja" class="text-xs sm:text-sm text-brand-200"></p>
+                                </div>
+                            </div>
+                            <p class="text-center text-xs text-brand-300 pt-3"><i class="fa-solid fa-rotate mr-1"></i>タップして表面に戻る</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- コントロールボタン -->
+                <div class="flex items-center justify-between gap-4">
+                    <button onclick="prevFlashcard()" class="flex-1 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold py-3 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-chevron-left mr-2"></i>前の単語
+                    </button>
+                    <button onclick="deleteCurrentFlashcard()" class="px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-sm transition" title="この単語を削除">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <button onclick="nextFlashcard()" class="flex-1 bg-brand-800 hover:bg-brand-900 text-white font-bold py-3 rounded-xl shadow-sm transition">
+                        次の単語<i class="fa-solid fa-chevron-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- リスト一覧ビュー -->
+            <div id="wb-list-view" class="hidden space-y-3"></div>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <p>共テ英単語マスター 1800 — Gemini AI 動的語彙学習プラットフォーム</p>
+            <p>音声合成: Web Speech API / 学習データはブラウザ内に自動保存されます</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- JavaScript ロジック                        -->
+    <!-- ========================================== -->
+    <script>
+        // ==========================================
+        // 1. 状態管理 & 定数定義
+        // ==========================================
+        const apiKey = ""; // 実行環境により自動注入されます
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        // ローカルストレージキー
+        const STORAGE_KEYS = {
+            STATS: 'kyote_vocab_stats_v1',
+            WORDBOOK: 'kyote_vocab_wordbook_v1',
+            CUSTOM_VERBS: 'kyote_vocab_custom_verbs_v1'
+        };
+
+        // アプリケーション状態
+        let appStats = { totalAnswered: 0, correctCount: 0 };
+        let wordbook = [];
+        let customVerbs = [];
+        let currentQuizData = null;
+        let recentQuizWords = []; // 直近出題単語の重複防止リスト
+        let currentDictData = null;
+        let currentFlashcardIndex = 0;
+        let isCardFlipped = false;
+
+        // 初期内蔵データ：共通テスト超重要・紛らわしい動詞セット（軽量かつ厳選）
+        const INITIAL_VERBS = [
+            {
+                base: "lie", past: "lay", pp: "lain", ing: "lying",
+                type: "confusing",
+                meaning: "【自動詞】横たわる、位置する（※「嘘をつく」は lie-lied-lied）",
+                exampleEn: "The small village lies in a peaceful valley surrounded by green mountains.",
+                exampleJa: "その小さな村は緑の山々に囲まれた穏やかな谷に位置している。",
+                note: "目的語をとらない自動詞。lay（〜を横たえる）の過去形と同じスペルなので文脈と目的語の有無で判別！"
+            },
+            {
+                base: "lay", past: "laid", pp: "laid", ing: "laying",
+                type: "confusing",
+                meaning: "【他動詞】〜を横たえる、〜を置く、（卵を）産む",
+                exampleEn: "Please lay the important documents carefully on the manager's desk.",
+                exampleJa: "その重要な書類を部長の机の上に丁寧に置いてください。",
+                note: "必ず後ろに目的語（〜を）をとる他動詞。活用は pay-paid-paid と同じ規則。"
+            },
+            {
+                base: "rise", past: "rose", pp: "risen", ing: "rising",
+                type: "confusing",
+                meaning: "【自動詞】（太陽・価格・気温などが）上がる、昇る、立ち上がる",
+                exampleEn: "Global sea levels have risen significantly over the past few decades.",
+                exampleJa: "世界の海面水位は過去数十年間で著しく上昇している。",
+                note: "主語自身が上がる自動詞。「〜を上げる」と言いたいときは他動詞 raise を使う。"
+            },
+            {
+                base: "raise", past: "raised", pp: "raised", ing: "raising",
+                type: "confusing",
+                meaning: "【他動詞】〜を上げる、（問題・疑問を）提起する、（子供・家畜を）育てる、資金を集める",
+                exampleEn: "The report raised serious questions about the safety of the new chemical.",
+                exampleJa: "その報告書はその新しい化学物質の安全性について深刻な疑問を提起した。",
+                note: "規則変化する他動詞。共通テストでは「疑問を提起する」「資金を調達する」の意味で超頻出。"
+            },
+            {
+                base: "find", past: "found", pp: "found", ing: "finding",
+                type: "confusing",
+                meaning: "【他動詞】〜を見つける、〜だとわかる（find O C）",
+                exampleEn: "Many students found the final question in the reading section quite challenging.",
+                exampleJa: "多くの生徒がリーディングセクションの最後の問題をかなり手強いと感じた。",
+                note: "過去形 found が「設立する」の原形 found と同形であるため要注意。"
+            },
+            {
+                base: "found", past: "founded", pp: "founded", ing: "founding",
+                type: "confusing",
+                meaning: "【他動詞】〜を設立する、創立する、基礎を置く",
+                exampleEn: "The charitable organization was founded in 1995 to support local education.",
+                exampleJa: "その慈善団体は地域の教育を支援するために1995年に設立された。",
+                note: "規則変化（found - founded - founded）。受動態 be founded in 〜 の形で頻出。"
+            },
+            {
+                base: "affect", past: "affected", pp: "affected", ing: "affecting",
+                type: "academic",
+                meaning: "【他動詞】〜に影響を与える、〜を感動させる",
+                exampleEn: "Lack of sleep can negatively affect your concentration and memory during exams.",
+                exampleJa: "睡眠不足は試験中の集中力や記憶力に悪影響を及ぼす可能性がある。",
+                note: "他動詞なので前置詞 on は不要（effect は主に名詞で have an effect on 〜）。"
+            },
+            {
+                base: "provide", past: "provided", pp: "provided", ing: "providing",
+                type: "academic",
+                meaning: "【他動詞】〜を供給する、提供する（provide A with B / provide B for A）",
+                exampleEn: "The library provides students with free access to thousands of academic journals.",
+                exampleJa: "その図書館は学生たちに何千もの学術雑誌への無料アクセスを提供している。",
+                note: "「人 with モノ」または「モノ for/to 人」の語法が共通テストの定番。"
+            },
+            {
+                base: "seek", past: "sought", pp: "sought", ing: "seeking",
+                type: "irregular",
+                meaning: "【他動詞】〜を探し求める、〜を追求する、〜しようと努める（seek to do）",
+                exampleEn: "Scientists are constantly seeking new ways to reduce carbon emissions.",
+                exampleJa: "科学者たちは二酸化炭素排出量を削減する新しい方法を絶えず模索している。",
+                note: "不規則活用 seek - sought - sought。look for の少し硬い（評論文向け）表現。"
+            },
+            {
+                base: "arise", past: "arose", pp: "arisen", ing: "arising",
+                type: "irregular",
+                meaning: "【自動詞】（問題・困難・機会などが）生じる、起こる",
+                exampleEn: "Unexpected technical difficulties arose just before the live broadcast began.",
+                exampleJa: "生放送が始まる直前に予期せぬ技術的な問題が発生した。",
+                note: "問題や機会が主語になる自動詞。arouse（感情などを呼び起こす・他動詞）と混同注意。"
+            }
+        ];
+
+        // ==========================================
+        // 2. 初期化処理 & ナビゲーション
+        // ==========================================
+        window.onload = function() {
+            loadFromStorage();
+            updateStatsUI();
+            updateWordbookBadges();
+            renderVerbsList();
+            switchTab('home');
+        };
+
+        function loadFromStorage() {
+            try {
+                const savedStats = localStorage.getItem(STORAGE_KEYS.STATS);
+                if (savedStats) appStats = JSON.parse(savedStats);
+
+                const savedWordbook = localStorage.getItem(STORAGE_KEYS.WORDBOOK);
+                if (savedWordbook) wordbook = JSON.parse(savedWordbook);
+
+                const savedVerbs = localStorage.getItem(STORAGE_KEYS.CUSTOM_VERBS);
+                if (savedVerbs) customVerbs = JSON.parse(savedVerbs);
+            } catch (e) {
+                console.error("Storage load error:", e);
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(appStats));
+                localStorage.setItem(STORAGE_KEYS.WORDBOOK, JSON.stringify(wordbook));
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_VERBS, JSON.stringify(customVerbs));
+            } catch (e) {
+                console.error("Storage save error:", e);
+            }
+        }
+
+        function switchTab(tabName) {
+            // 全セクション非表示
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // 対象セクション表示
+            const target = document.getElementById(`view-${tabName}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // ナビゲーションのアクティブ状態更新
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === tabName) {
+                    btn.classList.add('bg-brand-800', 'text-sky-300');
+                } else {
+                    btn.classList.remove('bg-brand-800', 'text-sky-300');
+                }
+            });
+
+            if (tabName === 'home') {
+                updateStatsUI();
+            } else if (tabName === 'wordbook') {
+                renderWordbook();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function updateStatsUI() {
+            document.getElementById('stat-total-answered').textContent = appStats.totalAnswered;
+            const acc = appStats.totalAnswered > 0
+                ? Math.round((appStats.correctCount / appStats.totalAnswered) * 100) + '%'
+                : '--%';
+            document.getElementById('stat-accuracy').textContent = acc;
+            document.getElementById('stat-saved-words').textContent = wordbook.length;
+        }
+
+        function updateWordbookBadges() {
+            const count = wordbook.length;
+            document.getElementById('nav-wordbook-count').textContent = count;
+            document.getElementById('mobile-wordbook-count').textContent = count;
+            document.getElementById('stat-saved-words').textContent = count;
+        }
+
+        // トースト通知表示 (alert代替)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                error: 'bg-rose-800 text-white border-rose-600',
+                warning: 'bg-amber-800 text-white border-amber-600',
+                info: 'bg-brand-900 text-white border-brand-700'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-300',
+                error: 'fa-circle-exclamation text-rose-300',
+                warning: 'fa-triangle-exclamation text-amber-300',
+                info: 'fa-circle-info text-sky-300'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium fade-in ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ==========================================
+        // 3. Web Speech API (英語音声読み上げ)
+        // ==========================================
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('お使いのブラウザは音声読み上げに対応していません。', 'warning');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            // 穴埋め記号を自然なポーズに置換
+            const cleanText = text.replace(/\[___+\]|_{2,}/g, ' blank ');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.95; // 学習しやすい自然な速度
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ==========================================
+        // 4. Gemini API 通信ヘルパー (指数バックオフ付き)
+        // ==========================================
+        async function callGeminiStructured(systemInstruction, userPrompt, responseSchema, retries = 3) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema,
+                    temperature: 0.7
+                }
+            };
+
+            let delay = 1000;
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) {
+                        throw new Error("Empty response from AI");
+                    }
+                    return JSON.parse(text);
+                } catch (err) {
+                    if (attempt === retries) {
+                        throw err;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. 単語・例文テスト機能 (QUIZ)
+        // ==========================================
+        async function generateQuizQuestion() {
+            const mode = document.getElementById('quiz-mode').value;
+            const category = document.getElementById('quiz-category').value;
+            const level = document.getElementById('quiz-level').value;
+
+            const btn = document.getElementById('btn-generate-quiz');
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+
+            document.getElementById('quiz-empty-state').classList.add('hidden');
+            document.getElementById('quiz-active-card').classList.add('hidden');
+            document.getElementById('quiz-loading-text').textContent = "AIが共通テスト水準の問題と例文を生成しています...";
+            document.getElementById('quiz-loading').classList.remove('hidden');
+
+            const categoryMap = {
+                all: "名詞・動詞・形容詞・副詞からバランスよく出題",
+                verbs: "重要動詞（自動詞・他動詞の区別や語法が問われるもの）",
+                nouns: "評論文・図表問題で頻出する抽象名詞・重要名詞",
+                adj_adv: "文脈判断や論理展開で重要な形容詞・副詞",
+                idioms: "共通テスト頻出の重要熟語・句動詞（2〜3語のイディオム）"
+            };
+
+            const levelMap = {
+                basic: "大学入学共通テスト基礎〜標準レベル（ターゲット1900やシス単の1〜800語水準）",
+                standard: "大学入学共通テスト標準レベル（800〜1400語水準、リーディングで核となる重要語彙）",
+                advanced: "大学入学共通テスト応用〜難関レベル（1400〜1800語水準、高得点・8〜9割以上を目指す語彙）"
+            };
+
+            const systemPrompt = `あなたは日本の大学入学共通テスト（英語）の作問専門家です。
+指定されたレベルとカテゴリーに基づき、日本の高校生・受験生が学習すべき正確な英単語（または熟語）を1つ選び、高品質な学習問題データを作成してください。
+直近に出題した単語 [${recentQuizWords.join(', ')}] とは異なる単語を選んでください。
+日本語訳は学習参考書や信頼できる英和辞典（ジーニアス・ウィズダム等）に準拠した最も正確で自然な日本語にしてください。
+例文は共通テストのリーディングやリスニングに出題されそうな自然で現代的な英文を作成し、穴埋め用例文（clozeSentence）ではターゲット語を "[ ____ ]" に置き換えてください（文中で活用変化している場合は、ヒント欄に原形や品詞を記載してください）。`;
+
+            const userPrompt = `カテゴリー: ${categoryMap[category]}\n難易度: ${levelMap[level]}\n出題モード: ${mode}`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    word: { type: "STRING", description: "正解となる英単語または熟語（基本形・原形）" },
+                    answerInSentence: { type: "STRING", description: "例文の空所に入る正確な形（活用変化がある場合は変化後の形、なければwordと同じ）" },
+                    phonetic: { type: "STRING", description: "IPA発音記号（例: /əkɑ́mədèit/）" },
+                    partOfSpeech: { type: "STRING", description: "品詞（例: 動詞, 名詞, 形容詞, 副詞, 熟語）" },
+                    meaning: { type: "STRING", description: "最も正確で代表的な日本語訳（複数の重要義がある場合は「、」で2つまで記載）" },
+                    exampleEn: { type: "STRING", description: "共通テスト水準の自然な英文（完全な文）" },
+                    clozeSentence: { type: "STRING", description: "exampleEnのターゲット語部分を [ ____ ] に置換した穴埋め英文" },
+                    exampleJa: { type: "STRING", description: "exampleEnの自然で正確な日本語訳" },
+                    hint: { type: "STRING", description: "解答のヒント（例: 頭文字は 'a' で始まる8文字の動詞 / 過去分詞形で入力 など）" },
+                    explanation: { type: "STRING", description: "共通テストで狙われる語法・ニュアンス・覚え方のワンポイント解説（100〜150字程度）" }
+                },
+                required: ["word", "answerInSentence", "phonetic", "partOfSpeech", "meaning", "exampleEn", "clozeSentence", "exampleJa", "hint", "explanation"]
+            };
+
+            try {
+                const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+                currentQuizData = { ...data, mode };
+
+                // 重複防止履歴を更新（最大15語保持）
+                recentQuizWords.push(data.word);
+                if (recentQuizWords.length > 15) recentQuizWords.shift();
+
+                renderQuizCard();
+            } catch (error) {
+                console.error(error);
+                showToast('問題の生成に失敗しました。通信環境を確認して再度お試しください。', 'error');
+                document.getElementById('quiz-loading').classList.add('hidden');
+                document.getElementById('quiz-empty-state').classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
+        }
+
+        function renderQuizCard() {
+            const q = currentQuizData;
+            document.getElementById('quiz-loading').classList.add('hidden');
+            document.getElementById('quiz-result-panel').classList.add('hidden');
+            document.getElementById('quiz-answer-form').classList.remove('hidden');
+            
+            const inputEl = document.getElementById('quiz-user-input');
+            inputEl.value = '';
+            inputEl.disabled = false;
+
+            const saveBtn = document.getElementById('btn-save-quiz-word');
+            saveBtn.innerHTML = '<i class="fa-regular fa-bookmark"></i> マイ単語帳に追加';
+            saveBtn.disabled = false;
+
+            document.getElementById('q-badge-pos').textContent = q.partOfSpeech;
+            document.getElementById('q-hint-text').textContent = `ヒント: ${q.hint}`;
+
+            const modeBadge = document.getElementById('q-badge-mode');
+            const instruction = document.getElementById('q-instruction');
+            const mainPrompt = document.getElementById('q-prompt-main');
+            const subPrompt = document.getElementById('q-prompt-sub');
+            const inputLabel = document.getElementById('q-input-label');
+
+            if (q.mode === 'en-input') {
+                modeBadge.textContent = '① 英単語スペル入力';
+                modeBadge.className = 'px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold';
+                instruction.textContent = '次の意味を表す英単語（または熟語）を入力してください';
+                mainPrompt.textContent = q.meaning;
+                subPrompt.innerHTML = `<span class="text-xs font-bold text-slate-400 block mb-1">文脈ヒント（例文）:</span>${escapeHtml(q.clozeSentence)}<br><span class="text-xs text-slate-500 mt-1 block">${escapeHtml(q.exampleJa)}</span>`;
+                inputLabel.textContent = '英単語を入力（半角英字）：';
+                inputEl.placeholder = '例: accommodate';
+            } else if (q.mode === 'ja-input') {
+                modeBadge.textContent = '② 日本語訳入力（AI精密採点）';
+                modeBadge.className = 'px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold';
+                instruction.textContent = '次の英単語・例文の意味（日本語訳）を入力してください';
+                mainPrompt.innerHTML = `${escapeHtml(q.word)} <span class="text-base font-normal text-slate-400 ml-2">${escapeHtml(q.phonetic)}</span>`;
+                subPrompt.innerHTML = `<span class="text-xs font-bold text-slate-400 block mb-1">例文コンテキスト:</span>${escapeHtml(q.exampleEn)}`;
+                inputLabel.textContent = '日本語の意味を入力（単語の意味でも文全体の和訳でもOK）：';
+                inputEl.placeholder = '例: 〜を収容する、適応させる';
+            } else {
+                modeBadge.textContent = '③ 例文穴埋めテスト';
+                modeBadge.className = 'px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold';
+                instruction.textContent = '空所 [ ____ ] に入る最も適切な英単語を入力してください';
+                mainPrompt.textContent = q.clozeSentence;
+                subPrompt.innerHTML = `<span class="text-xs font-bold text-slate-400 block mb-1">和訳:</span>${escapeHtml(q.exampleJa)}`;
+                inputLabel.textContent = '空所に入る英単語を入力（文脈に合わせて活用が必要な場合は変化させる）：';
+                inputEl.placeholder = '空所に入る英単語を入力...';
+            }
+
+            document.getElementById('quiz-active-card').classList.remove('hidden');
+            setTimeout(() => inputEl.focus(), 100);
+        }
+
+        function speakCurrentQuiz() {
+            if (!currentQuizData) return;
+            if (currentQuizData.mode === 'ja-input') {
+                speakText(`${currentQuizData.word}. ${currentQuizData.exampleEn}`);
+            } else {
+                speakText(currentQuizData.clozeSentence);
+            }
+        }
+
+        async function submitQuizAnswer(event) {
+            event.preventDefault();
+            if (!currentQuizData) return;
+
+            const userInput = document.getElementById('quiz-user-input').value.trim();
+            if (!userInput) {
+                showToast('解答を入力してください。', 'warning');
+                return;
+            }
+
+            const q = currentQuizData;
+            const submitBtn = document.getElementById('btn-submit-answer');
+            submitBtn.disabled = true;
+
+            if (q.mode === 'en-input' || q.mode === 'cloze-input') {
+                // 英語入力のローカル厳密判定（大文字小文字・前後空白・記号のゆらぎ吸収）
+                const normalize = (s) => s.toLowerCase().replace(/[.,!?'"-]/g, ' ').replace(/\s+/g, ' ').trim();
+                const userNorm = normalize(userInput);
+                const targetWordNorm = normalize(q.word);
+                const targetAnsNorm = normalize(q.answerInSentence);
+
+                let isCorrect = false;
+                let feedback = "";
+
+                if (q.mode === 'en-input') {
+                    isCorrect = (userNorm === targetWordNorm || userNorm === targetAnsNorm);
+                    feedback = isCorrect
+                        ? `素晴らしい！正確なスペル（${q.word}）で解答できました。`
+                        : `あなたの入力: 「${userInput}」 → 正解は「${q.word}」です。スペルを確認しましょう。`;
+                } else {
+                    if (userNorm === targetAnsNorm) {
+                        isCorrect = true;
+                        feedback = `完璧です！文脈に合った正確な形（${q.answerInSentence}）を入力できました。`;
+                    } else if (userNorm === targetWordNorm && targetWordNorm !== targetAnsNorm) {
+                        isCorrect = false;
+                        feedback = `惜しい！単語「${q.word}」は合っていますが、この文脈では「${q.answerInSentence}」に活用させる必要があります。`;
+                    } else {
+                        isCorrect = false;
+                        feedback = `あなたの入力: 「${userInput}」 → 正解は「${q.answerInSentence}」（原形: ${q.word}）です。`;
+                    }
+                }
+
+                showQuizResult(isCorrect, feedback);
+                submitBtn.disabled = false;
+            } else {
+                // 日本語訳入力モード：Gemini APIによる意味的AI採点
+                document.getElementById('quiz-answer-form').classList.add('hidden');
+                document.getElementById('quiz-loading-text').textContent = "AIがあなたの日本語訳の正確性を採点・分析しています...";
+                document.getElementById('quiz-loading').classList.remove('hidden');
+
+                const gradeSystem = `あなたは大学入学共通テスト英語の採点官です。
+受験生が入力した日本語訳が、ターゲット英単語（または提示された英文の文脈）の意味を正確に捉えているか判定してください。
+表現が模範解答と完全一致していなくても、意味の核（コアミーニング）が合っていれば正解（isCorrect: true）とし、ニュアンスの補足があれば優しくフィードバックしてください。誤訳や意味が逆・不十分な場合は不正解（isCorrect: false）としてどこが違うか端的に説明してください。`;
+
+                const gradePrompt = `ターゲット英単語: ${q.word} (${q.partOfSpeech})
+模範的な意味: ${q.meaning}
+提示した例文: ${q.exampleEn} (和訳: ${q.exampleJa})
+受験生の解答: 「${userInput}」`;
+
+                const gradeSchema = {
+                    type: "OBJECT",
+                    properties: {
+                        isCorrect: { type: "BOOLEAN", description: "意味が合っていればtrue、誤っていればfalse" },
+                        feedback: { type: "STRING", description: "受験生の解答に対する具体的で親切な採点コメント（80字以内）" }
+                    },
+                    required: ["isCorrect", "feedback"]
+                };
+
+                try {
+                    const gradeResult = await callGeminiStructured(gradeSystem, gradePrompt, gradeSchema);
+                    document.getElementById('quiz-loading').classList.add('hidden');
+                    showQuizResult(gradeResult.isCorrect, `【あなたの解答: ${userInput}】 ${gradeResult.feedback}`);
+                } catch (err) {
+                    console.error(err);
+                    document.getElementById('quiz-loading').classList.add('hidden');
+                    showQuizResult(false, `AI採点中に通信エラーが発生しました。模範解答「${q.meaning}」と照らし合わせて確認してください。`);
+                } finally {
+                    submitBtn.disabled = false;
+                }
+            }
+        }
+
+        function skipQuizQuestion() {
+            if (!currentQuizData) return;
+            const q = currentQuizData;
+            showQuizResult(false, `パスしました。正解は「${q.word}（${q.meaning}）」です。例文と一緒に覚えましょう。`);
+        }
+
+        function showQuizResult(isCorrect, feedbackText) {
+            const q = currentQuizData;
+            document.getElementById('quiz-answer-form').classList.add('hidden');
+
+            // 統計更新
+            appStats.totalAnswered += 1;
+            if (isCorrect) appStats.correctCount += 1;
+            saveToStorage();
+            updateStatsUI();
+
+            const panel = document.getElementById('quiz-result-panel');
+            const resIcon = document.getElementById('res-icon');
+            const resVerdict = document.getElementById('res-verdict');
+
+            if (isCorrect) {
+                panel.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 sm:p-6 space-y-5 fade-in';
+                resIcon.className = 'w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0';
+                resIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                resVerdict.textContent = '正解！ (Correct)';
+                resVerdict.className = 'text-lg font-bold text-emerald-900';
+            } else {
+                panel.className = 'rounded-2xl border border-rose-200 bg-rose-50/60 p-5 sm:p-6 space-y-5 fade-in';
+                resIcon.className = 'w-11 h-11 rounded-full bg-rose-600 text-white flex items-center justify-center text-xl shrink-0';
+                resIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                resVerdict.textContent = '復習しよう (Review)';
+                resVerdict.className = 'text-lg font-bold text-rose-900';
+            }
+
+            document.getElementById('res-feedback').textContent = feedbackText;
+            document.getElementById('res-word').textContent = q.word;
+            document.getElementById('res-phonetic').textContent = q.phonetic;
+            document.getElementById('res-meaning').textContent = `【${q.partOfSpeech}】 ${q.meaning}`;
+            document.getElementById('res-example-en').textContent = q.exampleEn;
+            document.getElementById('res-example-ja').textContent = q.exampleJa;
+            document.getElementById('res-explanation').textContent = q.explanation;
+
+            panel.classList.remove('hidden');
+        }
+
+        function saveCurrentQuizToWordbook() {
+            if (!currentQuizData) return;
+            const added = addWordToWordbook({
+                word: currentQuizData.word,
+                phonetic: currentQuizData.phonetic,
+                partOfSpeech: currentQuizData.partOfSpeech,
+                meaning: currentQuizData.meaning,
+                exampleEn: currentQuizData.exampleEn,
+                exampleJa: currentQuizData.exampleJa
+            });
+            if (added) {
+                const btn = document.getElementById('btn-save-quiz-word');
+                btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> 登録済み';
+                btn.disabled = true;
+            }
+        }
+
+        // ==========================================
+        // 6. AI英辞典機能 (DICTIONARY)
+        // ==========================================
+        function quickDictSearch(term) {
+            document.getElementById('dict-search-input').value = term;
+            searchDictionary(new Event('submit'));
+        }
+
+        async function searchDictionary(event) {
+            event.preventDefault();
+            const query = document.getElementById('dict-search-input').value.trim();
+            if (!query) {
+                showToast('検索したい英単語または日本語を入力してください。', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btn-dict-search');
+            btn.disabled = true;
+            document.getElementById('dict-result-container').classList.add('hidden');
+            document.getElementById('dict-loading').classList.remove('hidden');
+
+            const systemPrompt = `あなたは日本の高校生・大学受験生向けの最高峰の学習英和・和英辞典（ジーニアス英和辞典・ウィズダム英和辞典水準）の編纂者です。
+ユーザーが入力した英単語・熟語（または日本語）について、最も正確で信頼性の高い辞書データを生成してください。
+日本語が入力された場合は、大学入学共通テストレベルで最も適切かつ代表的な英単語（または熟語）を見出し語（headword）として解説してください。
+意味の羅列だけでなく、なぜその複数の意味が生まれるのかという「コアイメージ（核となるイメージ）」をわかりやすく言語化し、共通テストのリーディングやリスニングでそのまま出そうな質の高い例文を2〜3文提示してください。`;
+
+            const userPrompt = `検索語: 「${query}」`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    headword: { type: "STRING", description: "見出し英単語または熟語" },
+                    phonetic: { type: "STRING", description: "IPA発音記号（例: /sɪɡnɪ́fɪkənt/）" },
+                    summaryMeaning: { type: "STRING", description: "最も重要な代表的日本語訳のまとめ" },
+                    coreImage: { type: "STRING", description: "この単語の核となるコアイメージや語源的ニュアンスの解説（80〜150字）" },
+                    definitions: {
+                        type: "ARRAY",
+                        description: "品詞ごとの正確な意味・語法リスト",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                pos: { type: "STRING", description: "品詞（他動詞, 自動詞, 名詞, 形容詞, 副詞, 熟語など）" },
+                                meanings: { type: "STRING", description: "正確な日本語訳と重要な語法（例: 〜を重要視する / 自動詞: 〜に起因する）" }
+                            },
+                            required: ["pos", "meanings"]
+                        }
+                    },
+                    examples: {
+                        type: "ARRAY",
+                        description: "共通テストレベルの自然な例文（2〜3文）",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                en: { type: "STRING", description: "英語の例文" },
+                                ja: { type: "STRING", description: "自然な日本語訳" }
+                            },
+                            required: ["en", "ja"]
+                        }
+                    },
+                    synonyms: { type: "ARRAY", items: { type: "STRING" }, description: "類義語（2〜4個）" },
+                    antonyms: { type: "ARRAY", items: { type: "STRING" }, description: "対義語（なければ空配列）" },
+                    derivatives: { type: "ARRAY", items: { type: "STRING" }, description: "派生語（品詞も括弧書きで付記、例: significance (名)）" }
+                },
+                required: ["headword", "phonetic", "summaryMeaning", "coreImage", "definitions", "examples", "synonyms", "antonyms", "derivatives"]
+            };
+
+            try {
+                const data = await callGeminiStructured(systemPrompt, userPrompt, schema);
+                currentDictData = data;
+                renderDictionaryResult(data);
+            } catch (err) {
+                console.error(err);
+                showToast('辞書の検索中にエラーが発生しました。もう一度お試しください。', 'error');
+            } finally {
+                document.getElementById('dict-loading').classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        function renderDictionaryResult(data) {
+            document.getElementById('dict-headword').textContent = data.headword;
+            document.getElementById('dict-phonetic').textContent = data.phonetic;
+            document.getElementById('dict-summary-meaning').textContent = data.summaryMeaning;
+            document.getElementById('dict-core-image').textContent = data.coreImage;
+
+            // 品詞別定義
+            const defContainer = document.getElementById('dict-definitions-list');
+            defContainer.innerHTML = data.definitions.map(d => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                    <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs font-bold shrink-0 mt-0.5">${escapeHtml(d.pos)}</span>
+                    <p class="text-sm font-medium text-slate-800 leading-relaxed">${escapeHtml(d.meanings)}</p>
+                </div>
+            `).join('');
+
+            // 例文リスト
+            const exContainer = document.getElementById('dict-examples-list');
+            exContainer.innerHTML = data.examples.map((ex, idx) => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <p class="text-sm sm:text-base font-semibold text-slate-900 leading-snug">${idx + 1}. ${escapeHtml(ex.en)}</p>
+                        <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(ex.ja)}</p>
+                    </div>
+                    <button onclick="speakText(${JSON.stringify(ex.en)})" class="shrink-0 w-8 h-8 rounded-lg bg-white hover:bg-indigo-50 text-indigo-600 border border-slate-200 flex items-center justify-center transition" title="例文を再生">
+                        <i class="fa-solid fa-volume-high text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            // 関連語タグ生成ヘルパー
+            const renderTags = (arr, emptyMsg) => {
+                if (!arr || arr.length === 0) return `<span class="text-xs text-slate-400">${emptyMsg}</span>`;
+                return arr.map(item => `<span class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700">${escapeHtml(item)}</span>`).join('');
+            };
+
+            document.getElementById('dict-synonyms').innerHTML = renderTags(data.synonyms, '特になし');
+            document.getElementById('dict-antonyms').innerHTML = renderTags(data.antonyms, '特になし');
+            document.getElementById('dict-derivatives').innerHTML = renderTags(data.derivatives, '特になし');
+
+            document.getElementById('dict-result-container').classList.remove('hidden');
+        }
+
+        function saveDictToWordbook() {
+            if (!currentDictData) return;
+            const firstPos = currentDictData.definitions?.[0]?.pos || '重要語';
+            const firstEx = currentDictData.examples?.[0] || { en: '', ja: '' };
+            addWordToWordbook({
+                word: currentDictData.headword,
+                phonetic: currentDictData.phonetic,
+                partOfSpeech: firstPos,
+                meaning: currentDictData.summaryMeaning,
+                exampleEn: firstEx.en,
+                exampleJa: firstEx.ja
+            });
+        }
+
+        // ==========================================
+        // 7. 重要動詞一覧機能 (VERBS)
+        // ==========================================
+        function getAllVerbs() {
+            return [...INITIAL_VERBS, ...customVerbs];
+        }
+
+        function renderVerbsList() {
+            const filterText = document.getElementById('verb-filter-input').value.toLowerCase().trim();
+            const typeFilter = document.getElementById('verb-type-filter').value;
+            const allVerbs = getAllVerbs();
+
+            const filtered = allVerbs.filter(v => {
+                const matchType = (typeFilter === 'all' || v.type === typeFilter);
+                const matchText = !filterText ||
+                    v.base.toLowerCase().includes(filterText) ||
+                    v.past.toLowerCase().includes(filterText) ||
+                    v.pp.toLowerCase().includes(filterText) ||
+                    v.meaning.toLowerCase().includes(filterText);
+                return matchType && matchText;
+            });
+
+            const grid = document.getElementById('verbs-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">条件に一致する動詞が見つかりませんでした。</div>`;
+                return;
+            }
+
+            const typeLabels = {
+                confusing: { text: '要注意・紛らわしい動詞', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+                irregular: { text: '重要不規則動詞', cls: 'bg-purple-50 text-purple-800 border-purple-200' },
+                academic: { text: '共テ頻出重要動詞', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+            };
+
+            grid.innerHTML = filtered.map((v, idx) => {
+                const badge = typeLabels[v.type] || typeLabels.academic;
+                const conjugationStr = `${v.base} - ${v.past} - ${v.pp}`;
+                return `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between gap-4 hover:border-emerald-300 transition">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md border text-[11px] font-bold mb-1.5 ${badge.cls}">${badge.text}</span>
+                                <h3 class="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                                    ${escapeHtml(v.base)}
+                                    <button onclick="speakText(${JSON.stringify(conjugationStr)})" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs transition" title="活用を発音">
+                                        <i class="fa-solid fa-volume-high"></i>
+                                    </button>
+                                </h3>
+                            </div>
+                            <button onclick="saveVerbToWordbook(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-amber-50 text-slate-600 hover:text-amber-700 border border-slate-200 text-xs font-semibold transition" title="マイ単語帳に追加">
+                                <i class="fa-regular fa-bookmark mr-1"></i>保存
+                            </button>
+                        </div>
+
+                        <!-- 活用表ボックス -->
+                        <div class="grid grid-cols-4 gap-1.5 bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 text-center">
+                            <div>
+                                <span class="block text-[10px] text-slate-400 font-bold">原形</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800">${escapeHtml(v.base)}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] text-slate-400 font-bold">過去形</span>
+                                <span class="text-xs sm:text-sm font-bold text-brand-700">${escapeHtml(v.past)}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] text-slate-400 font-bold">過去分詞</span>
+                                <span class="text-xs sm:text-sm font-bold text-brand-700">${escapeHtml(v.pp)}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] text-slate-400 font-bold">現在分詞</span>
+                                <span class="text-xs sm:text-sm font-semibold text-slate-600">${escapeHtml(v.ing)}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-sm font-bold text-slate-800">${escapeHtml(v.meaning)}</p>
+
+                        <!-- 例文 -->
+                        <div class="bg-emerald-50/50 rounded-xl p-3 border border-emerald-100 space-y-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">${escapeHtml(v.exampleEn)}</p>
+                                <button onclick="speakText(${JSON.stringify(v.exampleEn)})" class="text-emerald-700 hover:text-emerald-900 shrink-0 text-xs mt-0.5">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-600">${escapeHtml(v.exampleJa)}</p>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
+                        <i class="fa-solid fa-circle-info text-brand-500 mr-1"></i>${escapeHtml(v.note)}
+                    </p>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function saveVerbToWordbook(filteredIndex) {
+            const filterText = document.getElementById('verb-filter-input').value.toLowerCase().trim();
+            const typeFilter = document.getElementById('verb-type-filter').value;
+            const filtered = getAllVerbs().filter(v => {
+                const matchType = (typeFilter === 'all' || v.type === typeFilter);
+                const matchText = !filterText ||
+                    v.base.toLowerCase().includes(filterText) ||
+                    v.past.toLowerCase().includes(filterText) ||
+                    v.pp.toLowerCase().includes(filterText) ||
+                    v.meaning.toLowerCase().includes(filterText);
+                return matchType && matchText;
+            });
+
+            const v = filtered[filteredIndex];
+            if (!v) return;
+
+            addWordToWordbook({
+                word: `${v.base} (${v.past} - ${v.pp})`,
+                phonetic: '',
+                partOfSpeech: '重要動詞',
+                meaning: v.meaning,
+                exampleEn: v.exampleEn,
+                exampleJa: v.exampleJa
+            });
+        }
+
+        async function generateMoreVerbs(categoryType) {
+            const existingBases = getAllVerbs().map(v => v.base);
+            const loadingEl = document.getElementById('verbs-loading');
+            loadingEl.classList.remove('hidden');
+
+            const btn1 = document.getElementById('btn-gen-verbs-confusing');
+            const btn2 = document.getElementById('btn-gen-verbs-irregular');
+            btn1.disabled = true;
+            btn2.disabled = true;
+
+            const focusDesc = categoryType === 'confusing'
+                ? "受験生が混同しやすい自動詞・他動詞のペアやスペル・活用が紛らわしい重要動詞（例: sit/seat, fall/fell, wind/wound, hang, bear, strike, flee/fly, adapt/adopt など）"
+                : "大学入学共通テスト（1800語水準）のリーディングで超頻出の重要動詞（例: establish, maintain, reveal, require, determine, encourage, involve, occur, tend, represent など）";
+
+            const systemPrompt = `あなたは大学入学共通テスト英語の指導エキスパートです。
+既存のリスト [${existingBases.join(', ')}] と重複しない、新しい重要動詞を4語厳選して出力してください。
+活用形（原形・過去形・過去分詞・現在分詞）は100%正確に記述し、自動詞・他動詞の区別や入試で狙われる語法ポイントをわかりやすくまとめてください。`;
+
+            const userPrompt = `生成カテゴリー: ${focusDesc}\n件数: 4語`;
+
+            const schema = {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        base: { type: "STRING", description: "原形" },
+                        past: { type: "STRING", description: "過去形" },
+                        pp: { type: "STRING", description: "過去分詞" },
+                        ing: { type: "STRING", description: "現在分詞（-ing形）" },
+                        type: { type: "STRING", description: "'confusing' または 'irregular' または 'academic'" },
+                        meaning: { type: "STRING", description: "【自動詞】または【他動詞】を明記した正確な日本語訳" },
+                        exampleEn: { type: "STRING", description: "共通テスト水準の自然な英文" },
+                        exampleJa: { type: "STRING", description: "例文の正確な日本語訳" },
+                        note: { type: "STRING", description: "語法や混同注意点のワンポイント解説（60〜100字）" }
+                    },
+                    required: ["base", "past", "pp", "ing", "type", "meaning", "exampleEn", "exampleJa", "note"]
+                }
+            };
+
+            try {
+                const newVerbs = await callGeminiStructured(systemPrompt, userPrompt, schema);
+                if (Array.isArray(newVerbs) && newVerbs.length > 0) {
+                    customVerbs = [...newVerbs, ...customVerbs];
+                    saveToStorage();
+                    renderVerbsList();
+                    showToast(`新しく ${newVerbs.length} 語の重要動詞を追加しました！`, 'success');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('動詞の追加生成に失敗しました。再度お試しください。', 'error');
+            } finally {
+                loadingEl.classList.add('hidden');
+                btn1.disabled = false;
+                btn2.disabled = false;
+            }
+        }
+
+        // ==========================================
+        // 8. マイ単語帳機能 (WORDBOOK & FLASHCARDS)
+        // ==========================================
+        function addWordToWordbook(entry) {
+            const exists = wordbook.some(item => item.word.toLowerCase() === entry.word.toLowerCase());
+            if (exists) {
+                showToast(`「${entry.word}」はすでにマイ単語帳に登録されています。`, 'info');
+                return false;
+            }
+            wordbook.unshift({
+                id: Date.now().toString(),
+                word: entry.word,
+                phonetic: entry.phonetic || '',
+                partOfSpeech: entry.partOfSpeech || '語彙',
+                meaning: entry.meaning,
+                exampleEn: entry.exampleEn || '',
+                exampleJa: entry.exampleJa || '',
+                addedAt: new Date().toLocaleDateString('ja-JP')
+            });
+            saveToStorage();
+            updateWordbookBadges();
+            showToast(`「${entry.word}」をマイ単語帳に追加しました！`, 'success');
+            return true;
+        }
+
+        function removeWordFromWordbook(id) {
+            wordbook = wordbook.filter(item => item.id !== id);
+            saveToStorage();
+            updateWordbookBadges();
+            if (currentFlashcardIndex >= wordbook.length) {
+                currentFlashcardIndex = Math.max(0, wordbook.length - 1);
+            }
+            renderWordbook();
+            showToast('マイ単語帳から削除しました。', 'info');
+        }
+
+        let currentWordbookViewMode = 'cards';
+
+        function setWordbookMode(mode) {
+            currentWordbookViewMode = mode;
+            const btnCards = document.getElementById('wb-mode-cards');
+            const btnList = document.getElementById('wb-mode-list');
+
+            if (mode === 'cards') {
+                btnCards.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition';
+                btnList.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                btnList.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition';
+                btnCards.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+            }
+            renderWordbook();
+        }
+
+        function renderWordbook() {
+            const emptyEl = document.getElementById('wb-empty-state');
+            const cardsEl = document.getElementById('wb-flashcard-view');
+            const listEl = document.getElementById('wb-list-view');
+
+            if (wordbook.length === 0) {
+                emptyEl.classList.remove('hidden');
+                cardsEl.classList.add('hidden');
+                listEl.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+
+            if (currentWordbookViewMode === 'cards') {
+                listEl.classList.add('hidden');
+                cardsEl.classList.remove('hidden');
+                renderCurrentFlashcard();
+            } else {
+                cardsEl.classList.add('hidden');
+                listEl.classList.remove('hidden');
+                renderWordbookList();
+            }
+        }
+
+        function renderCurrentFlashcard() {
+            if (wordbook.length === 0) return;
+            const item = wordbook[currentFlashcardIndex];
+            
+            // カードを表面に戻す
+            isCardFlipped = false;
+            document.getElementById('fc-inner').classList.remove('rotate-y-180');
+
+            document.getElementById('fc-counter').textContent = `${currentFlashcardIndex + 1} / ${wordbook.length}`;
+            document.getElementById('fc-pos').textContent = item.partOfSpeech;
+            document.getElementById('fc-word').textContent = item.word;
+            document.getElementById('fc-phonetic').textContent = item.phonetic;
+
+            document.getElementById('fc-back-word').textContent = item.word;
+            document.getElementById('fc-meaning').textContent = item.meaning;
+            document.getElementById('fc-example-en').textContent = item.exampleEn || '(例文なし)';
+            document.getElementById('fc-example-ja').textContent = item.exampleJa || '';
+        }
+
+        function flipFlashcard() {
+            isCardFlipped = !isCardFlipped;
+            const inner = document.getElementById('fc-inner');
+            if (isCardFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function nextFlashcard() {
+            if (wordbook.length <= 1) return;
+            currentFlashcardIndex = (currentFlashcardIndex + 1) % wordbook.length;
+            renderCurrentFlashcard();
+        }
+
+        function prevFlashcard() {
+            if (wordbook.length <= 1) return;
+            currentFlashcardIndex = (currentFlashcardIndex - 1 + wordbook.length) % wordbook.length;
+            renderCurrentFlashcard();
+        }
+
+        function speakCurrentFlashcard(target) {
+            const item = wordbook[currentFlashcardIndex];
+            if (!item) return;
+            if (target === 'word') {
+                speakText(item.word.split('(')[0].trim());
+            } else if (item.exampleEn) {
+                speakText(item.exampleEn);
+            }
+        }
+
+        function deleteCurrentFlashcard() {
+            const item = wordbook[currentFlashcardIndex];
+            if (item) removeWordFromWordbook(item.id);
+        }
+
+        function renderWordbookList() {
+            const listEl = document.getElementById('wb-list-view');
+            listEl.innerHTML = wordbook.map(item => `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-2 flex-grow">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="px-2.5 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-bold">${escapeHtml(item.partOfSpeech)}</span>
+                            <h3 class="text-xl font-extrabold text-slate-900">${escapeHtml(item.word)}</h3>
+                            <span class="text-xs text-slate-400 font-mono">${escapeHtml(item.phonetic)}</span>
+                            <button onclick="speakText(${JSON.stringify(item.word.split('(')[0].trim())})" class="w-7 h-7 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                        <p class="text-sm sm:text-base font-bold text-brand-800">${escapeHtml(item.meaning)}</p>
+                        ${item.exampleEn ? `
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-xs sm:text-sm font-medium text-slate-800">${escapeHtml(item.exampleEn)}</p>
+                                <button onclick="speakText(${JSON.stringify(item.exampleEn)})" class="text-brand-600 hover:text-brand-800 text-xs shrink-0">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-500">${escapeHtml(item.exampleJa)}</p>
+                        </div>` : ''}
+                    </div>
+                    <div class="flex md:flex-col items-center md:items-end justify-between gap-2 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
+                        <span class="text-[11px] text-slate-400">登録日: ${escapeHtml(item.addedAt)}</span>
+                        <button onclick="removeWordFromWordbook('${item.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                            <i class="fa-solid fa-trash-can mr-1"></i>削除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
