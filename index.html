@@ -231,13 +231,13 @@
                     <div class="space-y-2 max-w-2xl">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold border border-brand-100">
                             <i class="fa-solid fa-sparkles text-sky-600"></i>
-                            <span>共通テスト1800語水準・AI動的生成エンジン搭載</span>
+                            <span>共通テスト1800語水準・AI30問一括ストック搭載</span>
                         </div>
                         <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
                             本質的な語彙力と文脈理解を、<br class="hidden sm:inline">スマートに鍛えよう。
                         </h2>
                         <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                            膨大な静的データの代わりに最新の生成AIを活用。共通テスト頻出の1800語レベルから、毎回新鮮な問題・正確なコアミーニング・自然な例文をリアルタイムに生成します。
+                            1回のAI通信で30問をまとめてブラウザにストック。APIの回数制限を気にせず、共通テスト頻出1800語レベルの問題・正確なコアミーニング・自然な例文でテンポよく連続演習できます。
                         </p>
                     </div>
 
@@ -275,11 +275,11 @@
                                 <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold">AI自動採点対応</span>
+                                <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold">30問一括ストック対応</span>
                             </div>
                             <h4 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-brand-700 transition-colors">1. 単語・例文テスト</h4>
                             <p class="text-sm text-slate-600 leading-relaxed mb-4">
-                                <strong>英単語のスペル入力</strong>、<strong>日本語訳の記述入力（AI精密採点）</strong>、<strong>例文穴埋め</strong>の3モードを搭載。共通テストレベルの語彙をアウトプット形式で定着させます。
+                                <strong>英単語のスペル入力</strong>、<strong>日本語訳の記述入力（AI精密採点）</strong>、<strong>例文穴埋め</strong>の3モードを搭載。1回の生成で30問ストックされるので待ち時間ゼロで連続演習できます。
                             </p>
                         </div>
                         <div class="flex items-center text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
@@ -352,12 +352,12 @@
         <!-- ========================================== -->
         <section id="view-quiz" class="view-section hidden fade-in space-y-6">
             <!-- 設定パネル -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-grow">
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">出題モード</label>
-                            <select id="quiz-mode" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
+                            <select id="quiz-mode" onchange="onQuizModeChanged()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
                                 <option value="en-input">① 英単語入力（意味・ヒント→スペル入力）</option>
                                 <option value="ja-input">② 日本語訳入力（英単語・例文→和訳AI採点）</option>
                                 <option value="cloze-input">③ 例文穴埋め（文脈に合う英単語を入力）</option>
@@ -365,7 +365,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">カテゴリー・品詞</label>
-                            <select id="quiz-category" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
+                            <select id="quiz-category" onchange="updateStockStatusUI()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
                                 <option value="all">総合（名詞・動詞・形容詞・副詞）</option>
                                 <option value="verbs">重要動詞（他動詞・自動詞・語法）</option>
                                 <option value="nouns">抽象名詞・評論文頻出名詞</option>
@@ -375,17 +375,36 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">難易度レベル（1800語水準）</label>
-                            <select id="quiz-level" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
+                            <select id="quiz-level" onchange="updateStockStatusUI()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-500 focus:bg-white focus:outline-none">
                                 <option value="basic">基礎〜標準（1〜800語レベル・確実な得点源）</option>
                                 <option value="standard" selected>共通テスト標準（800〜1400語レベル・差がつく語彙）</option>
                                 <option value="advanced">共通テスト難関（1400〜1800語レベル・高得点狙い）</option>
                             </select>
                         </div>
                     </div>
-                    <button onclick="generateQuizQuestion()" id="btn-generate-quiz" class="shrink-0 bg-brand-800 hover:bg-brand-900 text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <button onclick="nextOrGenerateQuizQuestion(false)" id="btn-generate-quiz" class="shrink-0 bg-brand-800 hover:bg-brand-900 text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-wand-magic-sparkles text-sky-300"></i>
-                        <span>新しい問題を出題</span>
+                        <span id="btn-generate-quiz-label">新しい問題を出題</span>
                     </button>
+                </div>
+
+                <!-- ストック状況バー -->
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 text-slate-600">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-bold">
+                            <i class="fa-solid fa-layer-group text-sky-600"></i>
+                            ストック残数（この条件）: <span id="stock-count-current" class="text-sm font-extrabold">0</span> 問
+                        </span>
+                        <span class="text-slate-400 hidden sm:inline">※1回のAPI通信で30問一括補充し、ストックがある間は通信なしで即出題します</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="refillQuizStock(true)" id="btn-refill-stock" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate text-brand-600"></i> 30問を新規補充
+                        </button>
+                        <button type="button" onclick="clearCurrentQuizStock()" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="この条件のストックを空にする">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -398,9 +417,9 @@
                     </div>
                     <h3 class="text-lg font-bold text-slate-800">AIテストの準備が整いました</h3>
                     <p class="text-sm text-slate-500 leading-relaxed">
-                        上の設定から出題モードやレベルを選び、「新しい問題を出題」ボタンを押してください。共通テスト水準の良問と自然な例文をAIが即座に作成します。
+                        「今すぐ1問目を解く」を押すと、AIが<strong>30問まとめて一括生成＆ストック</strong>します。2問目以降は通信待ちなしでサクサク連続解答できます。
                     </p>
-                    <button onclick="generateQuizQuestion()" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition">
+                    <button onclick="nextOrGenerateQuizQuestion(false)" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition">
                         <i class="fa-solid fa-play"></i> 今すぐ1問目を解く
                     </button>
                 </div>
@@ -408,7 +427,8 @@
                 <!-- ローディング表示 -->
                 <div id="quiz-loading" class="hidden text-center py-12 space-y-4">
                     <div class="inline-block w-10 h-10 border-4 border-brand-200 border-t-brand-700 rounded-full animate-spin"></div>
-                    <p id="quiz-loading-text" class="text-sm font-medium text-slate-600">AIが共通テスト水準の問題と例文を生成しています...</p>
+                    <p id="quiz-loading-text" class="text-sm font-medium text-slate-600">AIが共通テスト水準の問題を30問まとめて生成・ストックしています...</p>
+                    <p class="text-xs text-slate-400">※ 30問一括生成のため数秒〜10秒ほどかかります（次回以降は即表示されます）</p>
                 </div>
 
                 <!-- アクティブな問題カード -->
@@ -497,7 +517,7 @@
                         </div>
 
                         <div class="flex justify-end pt-2">
-                            <button onclick="generateQuizQuestion()" class="bg-brand-800 hover:bg-brand-900 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition flex items-center gap-2">
+                            <button onclick="nextOrGenerateQuizQuestion(false)" class="bg-brand-800 hover:bg-brand-900 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition flex items-center gap-2">
                                 <span>次の問題へ進む</span> <i class="fa-solid fa-arrow-right"></i>
                             </button>
                         </div>
@@ -515,7 +535,7 @@
                 <h2 class="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
                     <i class="fa-solid fa-book-open text-indigo-600"></i> AI英辞典（精密定義・コアイメージ・共テ例文）
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-500 mb-4">英単語・熟語、または日本語を入力してください。辞書レベルの正確な意味とニュアンスを解説します。</p>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">英単語・熟語、または日本語を入力してください。一度調べた語はブラウザに自動キャッシュされ、再検索時は通信を消費しません。</p>
                 
                 <form onsubmit="searchDictionary(event)" class="flex flex-col sm:flex-row gap-3">
                     <div class="relative flex-grow">
@@ -568,7 +588,7 @@
                             <option value="causative_perception">使役・知覚・語法に注意すべき動詞</option>
                         </select>
                         <button onclick="generateMoreVerbs()" id="btn-generate-verbs" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> AIで5語追加
+                            <i class="fa-solid fa-plus"></i> AIで15語追加
                         </button>
                     </div>
                 </div>
@@ -689,7 +709,7 @@
     <footer class="bg-white border-t border-slate-200 py-5 mt-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p>共テ英単語マスター 1800 — 共通テスト1800語水準 AI学習システム</p>
-            <p>※ APIキーおよび学習データはブラウザのローカル領域にのみ保存されます。</p>
+            <p>※ APIキー・問題ストック・学習データはブラウザのローカル領域にのみ保存されます。</p>
         </div>
     </footer>
 
@@ -701,8 +721,19 @@
             API_KEY: 'kyote_vocab_gemini_api_key',
             WORDBOOK: 'kyote_vocab_wordbook_v1',
             STATS: 'kyote_vocab_stats_v1',
-            VERBS: 'kyote_vocab_verbs_v1'
+            VERBS: 'kyote_vocab_verbs_v1',
+            QUIZ_STOCK: 'kyote_vocab_quiz_stock_v1',
+            DICT_CACHE: 'kyote_vocab_dict_cache_v1'
         };
+
+        const BATCH_SIZE = 30; // 1回のAPI呼び出しで一括生成・ストックする問題数
+
+        // 混雑・制限時に自動フォールバックするモデル順
+        const GEMINI_MODELS = [
+            'gemini-3.8-flash',
+            'gemini-2.5-flash-lite',
+            'gemini-2.0-flash'
+        ];
 
         const DEFAULT_VERBS = [
             {
@@ -774,6 +805,8 @@
         let wordbook = [];
         let stats = { totalAnswered: 0, totalCorrect: 0 };
         let verbsList = [];
+        let quizStockMap = {}; // key: `${category}_${level}` -> Array of quiz objects
+        let dictCacheMap = {}; // key: normalized query -> dict object
         let currentQuizData = null;
         let currentDictData = null;
         let wordbookViewMode = 'list';
@@ -786,6 +819,7 @@
             loadLocalData();
             updateApiKeyUI();
             updateStatsUI();
+            updateStockStatusUI();
             renderVerbsTable();
             renderWordbook();
             switchTab('home');
@@ -801,11 +835,19 @@
 
                 const savedVerbs = localStorage.getItem(STORAGE_KEYS.VERBS);
                 verbsList = savedVerbs ? JSON.parse(savedVerbs) : [...DEFAULT_VERBS];
+
+                const savedStock = localStorage.getItem(STORAGE_KEYS.QUIZ_STOCK);
+                quizStockMap = savedStock ? JSON.parse(savedStock) : {};
+
+                const savedDict = localStorage.getItem(STORAGE_KEYS.DICT_CACHE);
+                dictCacheMap = savedDict ? JSON.parse(savedDict) : {};
             } catch (e) {
                 console.error('ローカルデータ読み込みエラー:', e);
                 wordbook = [];
                 stats = { totalAnswered: 0, totalCorrect: 0 };
                 verbsList = [...DEFAULT_VERBS];
+                quizStockMap = {};
+                dictCacheMap = {};
             }
         }
 
@@ -822,6 +864,23 @@
 
         function saveVerbs() {
             localStorage.setItem(STORAGE_KEYS.VERBS, JSON.stringify(verbsList));
+        }
+
+        function saveQuizStock() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.QUIZ_STOCK, JSON.stringify(quizStockMap));
+            } catch (e) {
+                console.warn('ストック保存容量警告:', e);
+            }
+            updateStockStatusUI();
+        }
+
+        function saveDictCache() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.DICT_CACHE, JSON.stringify(dictCacheMap));
+            } catch (e) {
+                console.warn('辞書キャッシュ保存警告:', e);
+            }
         }
 
         // ==========================================
@@ -905,42 +964,70 @@
         }
 
         // ==========================================
-        // Gemini API 呼び出し共通関数
+        // Gemini API 呼び出し共通関数（自動リトライ＆モデルフォールバック付き）
         // ==========================================
-        async function callGeminiJSON(promptText, systemInstruction) {
+        async function callGeminiJSON(promptText, systemInstruction, maxOutputTokens = 8192) {
             const apiKey = ensureApiKey();
             if (!apiKey) throw new Error('API_KEY_MISSING');
 
-            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+            let lastError = null;
 
-            const response = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    systemInstruction: {
-                        parts: [{ text: systemInstruction }]
-                    },
-                    contents: [
-                        { role: 'user', parts: [{ text: promptText }] }
-                    ],
-                    generationConfig: {
-                        temperature: 0.7,
-                        responseMimeType: 'application/json'
+            for (const model of GEMINI_MODELS) {
+                for (let attempt = 1; attempt <= 2; attempt++) {
+                    try {
+                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+                        const response = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                systemInstruction: {
+                                    parts: [{ text: systemInstruction }]
+                                },
+                                contents: [
+                                    { role: 'user', parts: [{ text: promptText }] }
+                                ],
+                                generationConfig: {
+                                    temperature: 0.7,
+                                    maxOutputTokens: maxOutputTokens,
+                                    responseMimeType: 'application/json'
+                                }
+                            })
+                        });
+
+                        if (!response.ok) {
+                            const errBody = await response.json().catch(() => ({}));
+                            const msg = errBody?.error?.message || `HTTP ${response.status}`;
+                            const isRetryable = /high demand|overloaded|unavailable|quota|rate limit|exceeded|503|429/i.test(msg) || response.status === 503 || response.status === 429;
+
+                            if (isRetryable) {
+                                // クォータ超過なら同モデル再試行はせず即座に次モデルへ、一時混雑なら少し待って再試行
+                                const isQuota = /quota|rate limit|exceeded|429/i.test(msg) || response.status === 429;
+                                if (!isQuota && attempt < 2) {
+                                    await new Promise(r => setTimeout(r, 1200));
+                                    continue;
+                                }
+                                lastError = new Error(`API通信エラー (${model}): ${msg}`);
+                                break; // 次のフォールバックモデルへ
+                            }
+                            throw new Error(`API通信エラー: ${msg}`);
+                        }
+
+                        const data = await response.json();
+                        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!rawText) throw new Error('AIから有効な応答が得られませんでした。');
+
+                        return JSON.parse(rawText);
+                    } catch (err) {
+                        if (err.message === 'API_KEY_MISSING') throw err;
+                        lastError = err;
+                        const isRetryable = /high demand|overloaded|unavailable|quota|rate limit|exceeded|503|429/i.test(err.message);
+                        if (!isRetryable) throw err;
                     }
-                })
-            });
-
-            if (!response.ok) {
-                const errBody = await response.json().catch(() => ({}));
-                const msg = errBody?.error?.message || `HTTP ${response.status}`;
-                throw new Error(`API通信エラー: ${msg}`);
+                }
             }
 
-            const data = await response.json();
-            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!rawText) throw new Error('AIから有効な応答が得られませんでした。');
-
-            return JSON.parse(rawText);
+            throw lastError || new Error('AI通信エラーが発生しました。しばらく待ってから再試行してください。');
         }
 
         // ==========================================
@@ -998,7 +1085,7 @@
                 el.style.opacity = '0';
                 el.style.transition = 'opacity 0.3s';
                 setTimeout(() => el.remove(), 300);
-            }, 3200);
+            }, 3400);
         }
 
         function escapeHtml(str) {
@@ -1024,30 +1111,75 @@
         }
 
         // ==========================================
-        // 2. 単語・例文テスト機能
+        // 2. 単語・例文テスト機能（30問一括ストック方式）
         // ==========================================
-        async function generateQuizQuestion() {
-            if (!ensureApiKey()) return;
-
-            const mode = document.getElementById('quiz-mode').value;
+        function getCurrentStockKey() {
             const category = document.getElementById('quiz-category').value;
             const level = document.getElementById('quiz-level').value;
+            return `${category}_${level}`;
+        }
 
-            const btn = document.getElementById('btn-generate-quiz');
-            btn.disabled = true;
-            btn.classList.add('opacity-60', 'cursor-not-allowed');
+        function getCurrentStockArray() {
+            const key = getCurrentStockKey();
+            if (!Array.isArray(quizStockMap[key])) {
+                quizStockMap[key] = [];
+            }
+            return quizStockMap[key];
+        }
+
+        function updateStockStatusUI() {
+            const stock = getCurrentStockArray();
+            const countEl = document.getElementById('stock-count-current');
+            const btnLabel = document.getElementById('btn-generate-quiz-label');
+            if (countEl) countEl.textContent = stock.length;
+            if (btnLabel) {
+                btnLabel.textContent = stock.length > 0
+                    ? `ストックから出題 (残${stock.length})`
+                    : `30問ストックして出題`;
+            }
+        }
+
+        function onQuizModeChanged() {
+            // 同じ問題データで出題モード（スペル/和訳/穴埋め）だけ切り替えられた場合も即反映
+            if (currentQuizData && !document.getElementById('quiz-active-card').classList.contains('hidden')) {
+                const mode = document.getElementById('quiz-mode').value;
+                currentQuizData = { ...currentQuizData, mode };
+                renderQuizQuestion(currentQuizData);
+            }
+        }
+
+        function clearCurrentQuizStock() {
+            const key = getCurrentStockKey();
+            quizStockMap[key] = [];
+            saveQuizStock();
+            showToast('選択中の条件のストックを空にしました。', 'info');
+        }
+
+        async function refillQuizStock(showSuccessToast = true) {
+            if (!ensureApiKey()) return false;
+
+            const category = document.getElementById('quiz-category').value;
+            const level = document.getElementById('quiz-level').value;
+            const stockKey = getCurrentStockKey();
+
+            const btnMain = document.getElementById('btn-generate-quiz');
+            const btnRefill = document.getElementById('btn-refill-stock');
+            btnMain.disabled = true;
+            btnRefill.disabled = true;
+            btnMain.classList.add('opacity-60', 'cursor-not-allowed');
+            btnRefill.classList.add('opacity-60', 'cursor-not-allowed');
 
             document.getElementById('quiz-empty-state').classList.add('hidden');
             document.getElementById('quiz-active-card').classList.add('hidden');
-            document.getElementById('quiz-loading-text').textContent = 'AIが共通テスト水準の問題と例文を生成しています...';
+            document.getElementById('quiz-loading-text').textContent = `AIが共通テスト水準の問題を${BATCH_SIZE}問まとめて生成・ストックしています...`;
             document.getElementById('quiz-loading').classList.remove('hidden');
 
             const categoryMap = {
-                all: '名詞・動詞・形容詞・副詞からバランスよく1語',
-                verbs: '共通テストで重要な動詞（他動詞・自動詞・語法に特徴があるもの）',
-                nouns: '評論文や会話文で頻出の重要名詞',
-                adj_adv: '文脈把握に欠かせない重要形容詞または副詞',
-                idioms: '共通テスト頻出の重要熟語・句動詞（2〜4語）'
+                all: '名詞・動詞・形容詞・副詞からバランスよく構成',
+                verbs: '共通テストで重要な動詞（他動詞・自動詞・語法に特徴があるもの）のみ',
+                nouns: '評論文や会話文で頻出の重要名詞のみ',
+                adj_adv: '文脈把握に欠かせない重要形容詞または副詞のみ',
+                idioms: '共通テスト頻出の重要熟語・句動詞（2〜4語）のみ'
             };
 
             const levelMap = {
@@ -1056,44 +1188,103 @@
                 advanced: '大学入学共通テスト 難関（1400〜1800語水準）'
             };
 
+            const existingWords = [
+                ...getCurrentStockArray().map(x => x.word),
+                ...wordbook.slice(0, 30).map(x => x.word)
+            ].filter(Boolean);
+
             const systemPrompt = `あなたは日本の大学入学共通テスト英語の作問および辞書編纂の専門家です。
-正確で信頼性の高い英語語彙問題（1800語レベル基準）を1問だけJSON形式で生成してください。
+正確で信頼性の高い英語語彙問題（1800語レベル基準）を、重複なしでちょうど${BATCH_SIZE}問分、JSON配列のみで生成してください。
 意味は学習辞典に準拠した最も正確で代表的な訳語を提示してください。
-必ず以下のJSONスキーマのみを返してください：
-{
-  "word": "ターゲット英単語または熟語（原形）",
-  "answerForm": "例文の空所に入る正確な活用形（原形と同じならwordと同じ）",
-  "phonetic": "IPA発音記号（例: /əˈkɑːmədeɪt/）",
-  "pos": "品詞（例: 他動詞, 名詞, 形容詞, 副詞, 熟語）",
-  "meaning": "最も正確で代表的な日本語訳（複数ある場合は読点で2〜3個まで）",
-  "hint": "頭文字と文字数などのヒント（例: a で始まる11文字の動詞）",
-  "exampleEn": "共通テストのリーディングやリスニングに出そうな自然で実用的な英文（15〜22語程度）",
-  "exampleCloze": "exampleEnの中のターゲット語（answerForm）だけを ( ______ ) に置き換えた英文",
-  "exampleJa": "exampleEnの自然で正確な日本語訳",
-  "explanation": "コアイメージ、語法（前置詞や文型）、混同しやすい単語との違いなどの入試ポイント解説（100〜150字程度）"
-}`;
+必ず以下のJSON配列スキーマのみを返してください：
+[
+  {
+    "word": "ターゲット英単語または熟語（原形）",
+    "answerForm": "例文の空所に入る正確な活用形（原形と同じならwordと同じ）",
+    "phonetic": "IPA発音記号（例: /əˈkɑːmədeɪt/）",
+    "pos": "品詞（例: 他動詞, 名詞, 形容詞, 副詞, 熟語）",
+    "meaning": "最も正確で代表的な日本語訳（複数ある場合は読点で2〜3個まで）",
+    "hint": "頭文字と文字数などのヒント（例: a で始まる11文字の動詞）",
+    "exampleEn": "共通テストのリーディングやリスニングに出そうな自然で実用的な英文（14〜20語程度）",
+    "exampleCloze": "exampleEnの中のターゲット語（answerForm）だけを ( ______ ) に置き換えた英文",
+    "exampleJa": "exampleEnの自然で正確な日本語訳",
+    "explanation": "コアイメージ、語法、混同しやすい単語との違いなどの入試ポイント解説（80〜120字程度）"
+  }
+]`;
 
             const userPrompt = `条件:
+- 生成数: 必ず${BATCH_SIZE}問（重複なし）
 - 対象レベル: ${levelMap[level]}
 - カテゴリー: ${categoryMap[category]}
-- ランダムシード: ${Date.now()}-${Math.floor(Math.random() * 10000)}
-毎回異なる良質な単語を1つ選び、JSONで出力してください。`;
+${existingWords.length > 0 ? `- なるべく避ける既存語: ${existingWords.slice(0, 40).join(', ')}` : ''}
+- シード: ${Date.now()}-${Math.floor(Math.random() * 10000)}
+${BATCH_SIZE}問分のJSON配列のみを出力してください。`;
 
             try {
-                const quiz = await callGeminiJSON(userPrompt, systemPrompt);
-                currentQuizData = { ...quiz, mode };
-                renderQuizQuestion(currentQuizData);
+                const batch = await callGeminiJSON(userPrompt, systemPrompt, 16384);
+                if (!Array.isArray(batch) || batch.length === 0) {
+                    throw new Error('問題リストの生成形式が不正でした。もう一度お試しください。');
+                }
+
+                // 重複除去しつつストックへ追加
+                const current = Array.isArray(quizStockMap[stockKey]) ? quizStockMap[stockKey] : [];
+                const seen = new Set(current.map(q => (q.word || '').toLowerCase()));
+                const validNew = batch.filter(item => {
+                    if (!item || !item.word || !item.meaning) return false;
+                    const key = item.word.toLowerCase().trim();
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+
+                quizStockMap[stockKey] = [...current, ...validNew];
+                saveQuizStock();
+
+                if (showSuccessToast) {
+                    showToast(`${validNew.length}問をストックに追加しました（合計${quizStockMap[stockKey].length}問）。`, 'success');
+                }
+                return true;
             } catch (err) {
                 console.error(err);
                 document.getElementById('quiz-loading').classList.add('hidden');
-                document.getElementById('quiz-empty-state').classList.remove('hidden');
+                if (!currentQuizData) {
+                    document.getElementById('quiz-empty-state').classList.remove('hidden');
+                } else {
+                    document.getElementById('quiz-active-card').classList.remove('hidden');
+                }
                 if (err.message !== 'API_KEY_MISSING') {
                     showToast(err.message, 'error');
                 }
+                return false;
             } finally {
-                btn.disabled = false;
-                btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                btnMain.disabled = false;
+                btnRefill.disabled = false;
+                btnMain.classList.remove('opacity-60', 'cursor-not-allowed');
+                btnRefill.classList.remove('opacity-60', 'cursor-not-allowed');
             }
+        }
+
+        async function nextOrGenerateQuizQuestion(forceRefill = false) {
+            const mode = document.getElementById('quiz-mode').value;
+            const stockKey = getCurrentStockKey();
+            let stock = getCurrentStockArray();
+
+            if (forceRefill || stock.length === 0) {
+                const ok = await refillQuizStock(true);
+                if (!ok) return;
+                stock = getCurrentStockArray();
+            }
+
+            if (stock.length === 0) return;
+
+            // ストックからランダムに1問取り出して消費
+            const randIdx = Math.floor(Math.random() * stock.length);
+            const picked = stock.splice(randIdx, 1)[0];
+            quizStockMap[stockKey] = stock;
+            saveQuizStock();
+
+            currentQuizData = { ...picked, mode };
+            renderQuizQuestion(currentQuizData);
         }
 
         function renderQuizQuestion(q) {
@@ -1126,13 +1317,13 @@
                 hintText.textContent = `ヒント: ${q.hint || ''}`;
                 speakBtn.classList.add('hidden');
             } else if (q.mode === 'ja-input') {
-                modeBadge.textContent = '② 日本語訳入力（AI採点）';
+                modeBadge.textContent = '② 日本語訳入力（AI/ローカル判定）';
                 instruction.textContent = '次の英単語・例文の意味（日本語訳）を入力してください';
                 promptMain.innerHTML = `${escapeHtml(q.word)} <span class="text-sm font-normal text-slate-400 ml-2">${escapeHtml(q.phonetic || '')}</span>`;
                 promptSub.innerHTML = `<span class="text-xs font-bold text-slate-400 block mb-1">例文:</span>${escapeHtml(q.exampleEn)}`;
                 inputLabel.textContent = '単語の意味（または例文全体の和訳）を日本語で入力：';
                 inputEl.placeholder = '例: 〜を収容する、順応させる';
-                hintText.textContent = '※ 単語のコアとなる意味が合っていればAIが正解と判定します';
+                hintText.textContent = '※ 模範訳と一致すれば通信なし即判定、表現が異なる場合のみAIが意味判定します';
                 speakBtn.classList.remove('hidden');
             } else {
                 modeBadge.textContent = '③ 例文穴埋め入力';
@@ -1151,6 +1342,19 @@
         function speakCurrentQuiz() {
             if (!currentQuizData) return;
             speakText(`${currentQuizData.word}. ${currentQuizData.exampleEn}`);
+        }
+
+        function checkJapaneseLocalMatch(userAnswer, modelMeaning) {
+            const clean = (s) => s
+                .replace(/[〜～・\s　（）()【】「」『』,、。．.]/g, '')
+                .replace(/(する|させる|される|できる|な|の|に|を|へ|と|が|は)$/g, '')
+                .trim();
+
+            const u = clean(userAnswer);
+            if (!u || u.length < 2) return false;
+
+            const parts = modelMeaning.split(/[、,・／/]/).map(clean).filter(p => p.length >= 2);
+            return parts.some(p => u === p || (u.length >= 2 && p.includes(u)) || (p.length >= 2 && u.includes(p)));
         }
 
         async function submitQuizAnswer(event) {
@@ -1182,7 +1386,13 @@
 
                 finalizeQuizResult(isCorrect, feedback);
             } else {
-                // 日本語訳モードはGemini AIで意味の正確性を判定
+                // まずローカル照合で一致すればAPI通信を節約して即正解判定
+                if (checkJapaneseLocalMatch(userAnswer, q.meaning || '')) {
+                    finalizeQuizResult(true, `正解です！（あなたの解答:「${userAnswer}」 / 模範訳:「${q.meaning}」）`);
+                    return;
+                }
+
+                // 表現が異なる場合のみGemini AIで意味の正確性を判定
                 document.getElementById('quiz-loading-text').textContent = 'AIがあなたの日本語訳の意味を精密判定しています...';
                 document.getElementById('quiz-loading').classList.remove('hidden');
 
@@ -1200,12 +1410,12 @@
 受験生の解答: ${userAnswer}`;
 
                 try {
-                    const judged = await callGeminiJSON(judgePrompt, judgeSys);
+                    const judged = await callGeminiJSON(judgePrompt, judgeSys, 1024);
                     document.getElementById('quiz-loading').classList.add('hidden');
                     finalizeQuizResult(Boolean(judged.isCorrect), judged.feedback || '');
                 } catch (err) {
                     document.getElementById('quiz-loading').classList.add('hidden');
-                    finalizeQuizResult(false, `AI採点中にエラーが発生したため模範解答を表示します。（${err.message}）`);
+                    finalizeQuizResult(false, `AI採点中に制限・通信エラーが発生したため模範解答を表示します。（${err.message}）`);
                 }
             }
         }
@@ -1274,7 +1484,7 @@
         }
 
         // ==========================================
-        // 3. AI英辞典機能
+        // 3. AI英辞典機能（ローカルキャッシュ対応）
         // ==========================================
         function quickDictSearch(query) {
             document.getElementById('dict-search-input').value = query;
@@ -1283,13 +1493,21 @@
 
         async function searchDictionary(event) {
             event.preventDefault();
-            if (!ensureApiKey()) return;
 
             const query = document.getElementById('dict-search-input').value.trim();
             if (!query) {
                 showToast('検索したい英単語または日本語を入力してください。', 'error');
                 return;
             }
+
+            const cacheKey = query.toLowerCase();
+            if (dictCacheMap[cacheKey]) {
+                currentDictData = dictCacheMap[cacheKey];
+                renderDictionaryResult(currentDictData, true);
+                return;
+            }
+
+            if (!ensureApiKey()) return;
 
             const btn = document.getElementById('btn-dict-search');
             btn.disabled = true;
@@ -1326,9 +1544,14 @@ JSONスキーマ:
 }`;
 
             try {
-                const entry = await callGeminiJSON(`検索語: ${query}`, sysPrompt);
+                const entry = await callGeminiJSON(`検索語: ${query}`, sysPrompt, 2048);
                 currentDictData = entry;
-                renderDictionaryResult(entry);
+                dictCacheMap[cacheKey] = entry;
+                if (entry.word) {
+                    dictCacheMap[entry.word.toLowerCase()] = entry;
+                }
+                saveDictCache();
+                renderDictionaryResult(entry, false);
             } catch (err) {
                 console.error(err);
                 document.getElementById('dict-loading').classList.add('hidden');
@@ -1340,7 +1563,7 @@ JSONスキーマ:
             }
         }
 
-        function renderDictionaryResult(entry) {
+        function renderDictionaryResult(entry, fromCache = false) {
             document.getElementById('dict-loading').classList.add('hidden');
             const container = document.getElementById('dict-result-container');
 
@@ -1379,7 +1602,10 @@ JSONスキーマ:
                                 <i class="fa-solid fa-volume-high text-indigo-600 mr-1"></i>発音
                             </button>
                         </div>
-                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-700 text-xs font-semibold">${escapeHtml(entry.level || '共通テスト1800語水準')}</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-block px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-700 text-xs font-semibold">${escapeHtml(entry.level || '共通テスト1800語水準')}</span>
+                            ${fromCache ? '<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold"><i class="fa-solid fa-bolt mr-1"></i>キャッシュ済（API消費なし）</span>' : ''}
+                        </div>
                     </div>
                     <button onclick="saveCurrentDictToWordbook()" id="btn-save-dict-word" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-bold transition">
                         <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i> ${isSaved ? '登録済み' : 'マイ単語帳に追加'}
@@ -1435,7 +1661,7 @@ JSONスキーマ:
         }
 
         // ==========================================
-        // 4. 重要動詞一覧機能
+        // 4. 重要動詞一覧機能（15語一括追加）
         // ==========================================
         function renderVerbsTable() {
             const filter = (document.getElementById('verb-filter-input').value || '').toLowerCase().trim();
@@ -1502,7 +1728,7 @@ JSONスキーマ:
             const topic = document.getElementById('verb-ai-topic').value;
             const btn = document.getElementById('btn-generate-verbs');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 生成中...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 15語生成中...';
 
             const topicMap = {
                 confusing: '大学入試・共通テストで紛らわしい動詞（スペルや意味が似ているペアなど）',
@@ -1512,7 +1738,7 @@ JSONスキーマ:
             };
 
             const existingBases = verbsList.map(v => v.base).join(', ');
-            const sysPrompt = `あなたは大学受験英語の専門家です。共通テスト1800語水準の重要動詞を5つ厳選し、JSON配列のみで返してください。
+            const sysPrompt = `あなたは大学受験英語の専門家です。共通テスト1800語水準の重要動詞を15語厳選し、JSON配列のみで返してください。
 既に収録済みの動詞（${existingBases}）とは重複しない動詞を選んでください。
 スキーマ:
 [
@@ -1527,7 +1753,7 @@ JSONスキーマ:
 ]`;
 
             try {
-                const newVerbs = await callGeminiJSON(`テーマ: ${topicMap[topic]}。5語生成してください。`, sysPrompt);
+                const newVerbs = await callGeminiJSON(`テーマ: ${topicMap[topic]}。15語まとめて生成してください。`, sysPrompt, 8192);
                 if (Array.isArray(newVerbs)) {
                     verbsList = [...newVerbs, ...verbsList];
                     saveVerbs();
@@ -1541,7 +1767,7 @@ JSONスキーマ:
                 }
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-plus"></i> AIで5語追加';
+                btn.innerHTML = '<i class="fa-solid fa-plus"></i> AIで15語追加';
             }
         }
 
